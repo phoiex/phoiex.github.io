@@ -1,0 +1,95 @@
+.scene .cabin-entry {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transform-origin: left top;
+  transition: none;
+  /* Include the platform below the door, leaving the lake free for ripples. */
+  clip-path: polygon(
+    0 75%,
+    33% 0,
+    65% 13%,
+    65% 9%,
+    72% 9%,
+    72% 18%,
+    100% 68%,
+    96% 86%,
+    72% 97%,
+    50% 100%,
+    47% 107%,
+    21% 107%,
+    10% 100%,
+    9% 78%
+  );
+}
+.scene .cabin-entry:focus-visible {
+  outline: none;
+}
+/* The static, low-power view uses the same proximity curve as the shader. */
+.cabin-entry::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 33% 56% at 38% 70%, #ffcc747a, #ffae4333 56%, transparent);
+  opacity: var(--proximity, 0);
+  transition: opacity 0.55s ease-out;
+}
+.cabin-entry:is(:focus-visible, :active)::after {
+  opacity: 1;
+}
+.webgl-ready .cabin-entry::after {
+  opacity: 0;
+}
+.scene.is-entering {
+  animation: cabin-approach 465ms cubic-bezier(0.43, 0.02, 0.72, 0.71) both;
+}
+
+.scene.is-entering ~ .intro {
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+.cabin-passage {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  background: radial-gradient(ellipse at 55% 56%, #4a301b, #120f0d 72%);
+  animation: cabin-passage 860ms ease-in-out both;
+}
+@keyframes cabin-approach {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(var(--door-tx), var(--door-ty), 0) scale(3.3);
+  }
+}
+@keyframes cabin-passage {
+  0%,
+  26% {
+    opacity: 0;
+  }
+  50%,
+  54% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene .scene-gl,
+  .scene .scene-fx {
+    display: none;
+  }
+  .hero .scene .cabin-entry::after {
+    opacity: var(--proximity, 0);
+  }
+  .hero .scene .cabin-entry:is(:focus-visible, :active)::after {
+    opacity: 1;
+  }
+}

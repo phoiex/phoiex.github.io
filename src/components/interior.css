@@ -1,0 +1,233 @@
+#research:focus,
+#gallery:focus {
+  outline: none;
+}
+.cabin-stage .cabin-interior {
+  overflow: hidden;
+}
+/* Fixed light on the 16:9 desk, behind the interactive objects. */
+.interior-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 6.2% 13.9% at 61.6% 73.3%, rgb(255 172 63 / 14%), transparent),
+    radial-gradient(
+      ellipse 18% 32% at 62.5% 61%,
+      rgb(244 178 86 / 26.5%),
+      rgb(226 152 68 / 10.6%) 45%,
+      transparent
+    );
+  transition: opacity 0.75s ease;
+}
+[data-theme='light'] .interior-media::after {
+  opacity: 0.53;
+}
+.desk-object {
+  position: absolute;
+  z-index: 3;
+  cursor: pointer;
+  touch-action: manipulation;
+  min-height: 44px;
+  border-radius: 46%;
+  transform: translate(-50%, -50%);
+  -webkit-tap-highlight-color: transparent;
+}
+.notebook-hotspot {
+  left: 69.55%;
+  top: 82.67%;
+  width: 15.5%;
+  height: 8.6%;
+}
+@media (min-width: 901px) and (max-width: 1150px) {
+  .cabin-stage-inner .about-glass {
+    max-width: 44%;
+  }
+}
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  .cabin-act .cabin-stage {
+    align-items: flex-start;
+  }
+  .cabin-stage .cabin-interior {
+    height: var(--room);
+  }
+  .cabin-stage .cabin-stage-inner {
+    padding-top: calc(var(--room) - 20px);
+    padding-bottom: 20px;
+  }
+  .cabin-stage .interior-veil,
+  [data-theme='light'] .cabin-stage .interior-veil {
+    background: linear-gradient(var(--bg-base), transparent 17%, transparent 86%, var(--bg-base));
+  }
+  .cabin-stage .about-glass {
+    padding: clamp(21px, 5vw, 32px);
+  }
+}
+
+/* Keep the paper's visual bounds independent of its touch target. */
+.notebook-hotspot {
+  min-height: 0;
+}
+.notebook-hotspot::after {
+  content: '';
+  position: absolute;
+  height: max(100%, 44px);
+  inset: 0 0 auto;
+}
+.desk-object:focus-visible {
+  outline: none;
+}
+/* The device is anchored to the uncropped desk. */
+.desk-object.laptop-hotspot {
+  left: 63.7%;
+  top: 62%;
+  height: 17.7%;
+  width: 14.84%;
+  transform: none;
+  z-index: 2;
+  border-radius: 0;
+  color: inherit;
+}
+.laptop-shell {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(3px 4px 3px #08080770);
+}
+.laptop-screen {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  left: 12.5%;
+  top: 7.5%;
+  width: 82.5%;
+  height: 74.4%;
+  clip-path: polygon(0 0, 100% 3.6%, 96.4% 100%, 5.4% 92%);
+  background: linear-gradient(151deg, #20424c, #183642 55%, #142731 55%);
+}
+.laptop-screen img {
+  width: 89%;
+  transform: rotate(2deg);
+  opacity: 0.76;
+  filter: invert(1) sepia(0.25);
+  mix-blend-mode: screen;
+}
+[data-theme='light'] .laptop-screen {
+  background: linear-gradient(135deg, #345462 5%, #243b45 61%, #1c353b 61%);
+}
+/* Include the keyboard and the screen, leaving the lamp unclickable. */
+.desk-object.laptop-hotspot {
+  pointer-events: none;
+}
+.laptop-shell,
+.laptop-screen {
+  pointer-events: auto;
+}
+.laptop-shell {
+  pointer-events: visiblePainted;
+}
+
+/* Paper cut-outs, with the illustrated fingertip touching each object. */
+.desk-click {
+  position: absolute;
+  display: block;
+  --hand-size: clamp(31px, 2.85vw, 46px);
+  width: var(--hand-size);
+  aspect-ratio: 1;
+  z-index: 1;
+  pointer-events: auto;
+  opacity: 0.97;
+  transition: opacity 0.18s;
+}
+.desk-click svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 1.5px 1.25px #130c0870);
+  transition: transform 0.28s cubic-bezier(0.22, 0.75, 0.25, 1.42);
+}
+.laptop-hotspot .desk-click {
+  top: 12%;
+  left: 82%;
+}
+.notebook-hotspot .desk-click {
+  left: 16%;
+  top: calc(51% - var(--hand-size) * 0.32);
+  --wait: 1.98s;
+}
+.desk-click .tap-marks,
+.desk-click .tap-hand {
+  transform-box: view-box;
+  transform-origin: 34% 35%;
+  transition:
+    transform 0.25s,
+    opacity 0.2s;
+}
+[data-arrived] .desk-click .tap-hand {
+  animation: small-tap 0.83s cubic-bezier(0.4, 0, 0.25, 1) var(--wait, 1.15s) 1;
+}
+[data-arrived] .desk-click .tap-marks {
+  animation: small-click 0.83s ease-out var(--wait, 1.15s) 1;
+}
+@keyframes small-tap {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translate(1.1px, 2px) rotate(6deg);
+  }
+  55% {
+    transform: translate(-2px, -2px) rotate(-5deg);
+  }
+}
+@keyframes small-click {
+  0%,
+  100% {
+    transform: none;
+  }
+  32% {
+    transform: scale(0.82);
+    opacity: 0.52;
+  }
+  64% {
+    transform: scale(1.18);
+    opacity: 1;
+  }
+}
+.desk-object:is(:hover, :focus-visible) .desk-click svg {
+  transform: translate(-2px, -2px) scale(1.1) rotate(-7deg);
+}
+.desk-object:active .desk-click svg {
+  transform: translate(-3px, -3px) scale(0.93);
+}
+.desk-object:focus-visible .tap-marks {
+  transform: scale(1.3);
+}
+:root[data-travel] .desk-click,
+.cabin-act:has(+ .study-book[open]) .desk-click {
+  opacity: 0;
+  transition-duration: 0.08s;
+}
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  .desk-click {
+    --hand-size: clamp(25px, 6.8vw, 32px);
+  }
+  .desk-click::before {
+    content: '';
+    position: absolute;
+    inset: calc((var(--hand-size) - 44px) / 2);
+  }
+  .laptop-hotspot .desk-click {
+    top: 4%;
+    left: 80%;
+  }
+  .notebook-hotspot .desk-click {
+    left: 8%;
+  }
+}
