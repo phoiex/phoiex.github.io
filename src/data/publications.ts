@@ -40,8 +40,8 @@ export const publications: Publication[] = [
     ],
   },
   {
-    venue: 'AACL-IJCNLP 2026 Main',
-    status: 'accepted',
+    venue: 'AACL-IJCNLP 2026 Main · Oral',
+    status: 'published',
     topics: ['affective', 'audio'],
     role: coFirst,
     title:
@@ -50,11 +50,17 @@ export const publications: Publication[] = [
       zh: '通过逐层线性探针、副语言扰动与残差回注，分析大音频语言模型各层对细微语音情感的编码与表达鸿沟（约 5,200 条细粒度样本）。',
       en: 'Layer-wise linear probing, paralinguistic perturbations, and residual patching revealing the gap between encoding and expressing subtle speech emotions across ~5,200 fine-grained samples.',
     },
-    links: [],
+    links: [
+      { label: 'Paper', href: 'https://aclanthology.org/2026.aacl-long.262/' },
+      {
+        label: 'Program',
+        href: 'https://2026.aaclnet.org/program/oral_program/#session-52-multimodal-medical-and-embodied-models',
+      },
+    ],
   },
   {
     venue: 'Findings of AACL-IJCNLP 2026',
-    status: 'accepted',
+    status: 'published',
     topics: ['affective', 'audio'],
     role: coFirst,
     title:
@@ -63,7 +69,7 @@ export const publications: Publication[] = [
       zh: '构建六维共情评测与 1,007 条人工金标准，分析大音频语言模型的判断偏置与模态依赖。',
       en: 'A six-dimensional empathy evaluation framework with 1,007 human gold standards analyzing judgment biases and modality dependence in LALMs.',
     },
-    links: [],
+    links: [{ label: 'Paper', href: 'https://aclanthology.org/2026.findings-aacl.121/' }],
   },
   {
     venue: 'Under Review',
