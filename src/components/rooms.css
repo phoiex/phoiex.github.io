@@ -20,6 +20,9 @@
   outline: none;
   isolation: isolate;
 }
+:root[data-gutter] {
+  scrollbar-gutter: stable;
+}
 :root[data-travel] {
   overflow: hidden;
   overflow-anchor: none;
@@ -636,6 +639,9 @@
   }
 }
 
+:root[data-travel] .computer-page .room-light {
+  background-color: var(--bg-base);
+}
 :root[data-travel] .computer-page {
   background: transparent;
 }
@@ -649,22 +655,42 @@
     inset 1px 1px 0 #ffe9bd80,
     inset -1px 0 #cadfe37d;
 }
-.screen-glass {
+/* Keep the same backdrop while the document returns to the desk. */
+:root[data-travel] .computer-page .room-light > div {
   position: absolute;
-  inset: 0;
-  z-index: 4;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-  background: linear-gradient(151deg, #20424c, #183642 55%, #142731 55%);
-  border-radius: inherit;
-  opacity: 0;
+  left: 0;
+  width: 100%;
+  top: var(--screen-inset, 0px);
 }
-.screen-glass img {
-  width: 85%;
-  max-height: 82%;
-  object-fit: contain;
-  filter: invert(1) sepia(0.25);
-  opacity: 0.76;
-  mix-blend-mode: screen;
+:root[data-travel] .journal-screen {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  will-change: transform, opacity;
+}
+
+/* Raking light over the recessed print. The three frames share one viewpoint. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .wall .exhibit {
+    perspective: 1050px;
+  }
+  .wall .artwork {
+    transform: rotateY(var(--yaw, 0deg)) rotateX(var(--pitch, 0deg));
+    transform-style: preserve-3d;
+    transition:
+      transform 0.42s cubic-bezier(0.2, 0.71, 0.25, 1),
+      box-shadow 0.44s;
+  }
+  .wall .exhibit:is(:hover, :focus-within) .artwork {
+    transform: translateY(-5px) translateZ(37px) rotateY(var(--yaw, 0deg))
+      rotateX(var(--pitch, 0deg));
+  }
+  .wall .artwork::after {
+    transform: translateZ(8px);
+  }
+}
+.wall .exhibit-gallery button.artwork {
+  cursor: zoom-in;
+}
+.wall .exhibit-gallery .plaque {
+  cursor: pointer;
 }

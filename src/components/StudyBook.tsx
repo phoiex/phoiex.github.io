@@ -34,13 +34,13 @@ export default function StudyBook({ open, lang, light, active, select }: Props) 
       closeBook()
     }
     const opening = d.dataset.phase === 'opening'
-    d.dataset.phase = 'closing'
     if (opening) {
       // A quick Escape retraces the lift from its exact position.
       for (const track of motion.current) track.reverse()
     } else {
       motion.current = bookMotion(d, true)
     }
+    d.dataset.phase = 'closing'
     if (!motion.current.length) return finish()
     motion.current[0].finished.then(finish, () => {})
   }

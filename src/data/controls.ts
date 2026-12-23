@@ -11,5 +11,16 @@ export const controls = {
   laptop: { zh: '履历、近况与计划', en: 'Journey, Now & Plans' },
   wall: { zh: '作品墙', en: 'Study wall' },
   desk: { zh: '书桌', en: 'Desk' },
+  hearth: { zh: '壁炉', en: 'Fireside' },
+  library: { zh: '作品与论文', en: 'Works and papers' },
+  left: { zh: '向左看', en: 'Look left' },
+  right: { zh: '向右看', en: 'Look right' },
+  outside: { zh: '湖畔', en: 'Lakeside' },
   top: { zh: '回到顶部', en: 'Back to top' },
 }
+
+export const views = [
+  { zh: '湖畔全景', en: 'Lakeside panorama' },
+  { zh: '船边', en: 'By the boat' },
+  { zh: '木屋剖面', en: 'Cabin cutaway' },
+] as const

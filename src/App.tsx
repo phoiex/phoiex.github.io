@@ -8,18 +8,11 @@ import { publications, paperFilters, type PaperTopic } from './data/publications
 import { journey } from './data/journey'
 import { now, plans, nowDate, plansDate } from './data/plans'
 import repos from './data/repos.generated.json'
-import Scene from './components/Scene'
-import CabinInterior from './components/CabinInterior'
+import Alpine from './alpine/Alpine'
 import StudyBook from './components/StudyBook'
 import CabinWall, { RoomLight, WallTitle } from './components/CabinWall'
-import {
-  openBook,
-  enterCabin,
-  useCabinRoute,
-  closeLaptop,
-  viewWallItem,
-} from './components/cabinTour'
-import { Header } from './components/Header'
+import { openBook, useCabinRoute, closeLaptop } from './components/cabinTour'
+import { Header, useLake } from './components/Header'
 import Gallery, { type GalleryHandle } from './components/Gallery'
 
 function persist(key: string, value: string) {
@@ -208,9 +201,6 @@ function Journey({ lang }: { lang: Lang }) {
     <section ref={screen} id="journey" className="section room-shot computer-page" tabIndex={-1}>
       <RoomLight scene="interior" />
       <div className="wrap journal-screen">
-        <div className="screen-glass" aria-hidden="true">
-          <img src="/prints/alpine-plate.webp" loading="lazy" alt="" />
-        </div>
         <button
           type="button"
           className="room-action screen-close"
@@ -282,6 +272,7 @@ export default function App({
 
   const [photoId, setPhotoId] = useState('p064')
   const position = useCabinRoute()
+  const audio = useLake()
   useEffect(() => {
     document.title = profile.title[lang] + ' · ' + profile.brand
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en'
@@ -317,6 +308,7 @@ export default function App({
   return (
     <>
       <Header
+        audio={audio}
         position={position}
         lang={lang}
         light={light}
@@ -326,7 +318,7 @@ export default function App({
       <main>
         {/* Act I: Exterior Alpine Lake & Cabin */}
         <section id="home" className="hero">
-          <Scene light={light} onEnter={enterCabin} enterLabel={controls.enter[lang]} />
+          <Alpine light={light} lang={lang} />
           <div className="hero-veil" aria-hidden="true" />
           <div className="intro">
             <div className="eyebrow">{profile.eyebrow[lang]}</div>
@@ -336,10 +328,17 @@ export default function App({
           </div>
         </section>
 
-        {/* Act II: Stepping Inside the Cabin — Full-Bleed Architectural Low-Poly Study + Live Alpine Window */}
+        {/* Act II: Study overlooking the lake */}
         <section id="research" tabIndex={-1} className="cabin-act room-shot">
           <div className="cabin-stage">
-            <CabinInterior light={light} lang={lang} />
+            <Alpine
+              light={light}
+              lang={lang}
+              room
+              audio={audio}
+              onPrint={(id, el) => archive.current?.enlargePrint(id, el)}
+              onAlbum={() => archive.current?.showAlbum()}
+            />
             <div className="wrap cabin-stage-inner">
               <div className="about-glass" data-reveal onMouseMove={handleCardSpotlight}>
                 <h2>{headings.about[lang]}</h2>
@@ -357,7 +356,12 @@ export default function App({
           active={activeResearch}
           select={setActiveResearch}
         />
-        <CabinWall lang={lang} photoId={photoId} onAlbum={() => archive.current?.showAlbum()} />
+        <CabinWall
+          lang={lang}
+          photoId={photoId}
+          onPrint={(id, el) => archive.current?.enlargePrint(id, el)}
+          onAlbum={() => archive.current?.showAlbum()}
+        />
 
         <section className="section room-shot wall-detail" id="gallery" tabIndex={-1}>
           <RoomLight />

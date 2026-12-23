@@ -29,14 +29,36 @@ type Props = {
   toggleLang: () => void
   light: boolean
   toggleTheme: () => void
+  audio: ReturnType<typeof useLake>
 }
 
-export function Header({ position, lang, toggleLang, light, toggleTheme }: Props) {
-  const [open, setOpen] = useState(false)
-  const active = position === 'pillars' ? 'research' : position === 'wall' ? 'gallery' : position
-  const [scrolled, setScrolled] = useState(false)
+export function useLake() {
   const [sound, setSound] = useState(false)
   const lake = useRef<ReturnType<typeof makeLake> | null>(null)
+  useEffect(() => () => lake.current?.close(), [])
+  async function toggleSound() {
+    try {
+      lake.current ??= makeLake()
+      setSound(!sound)
+      await lake.current.set(!sound)
+    } catch {
+      setSound(false)
+    }
+  }
+  return { sound, toggleSound }
+}
+export function Header({ position, lang, toggleLang, light, toggleTheme, audio }: Props) {
+  const [open, setOpen] = useState(false)
+  const active =
+    position === 'pillars'
+      ? 'research'
+      : position === 'wall'
+        ? 'gallery'
+        : position === 'library'
+          ? 'works'
+          : position
+  const [scrolled, setScrolled] = useState(false)
+  const { sound, toggleSound } = audio
   const menu = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     function track() {
@@ -63,16 +85,6 @@ export function Header({ position, lang, toggleLang, light, toggleTheme }: Props
       window.removeEventListener('keydown', dismiss)
     }
   }, [open, lang])
-  useEffect(() => () => lake.current?.close(), [])
-  async function toggleSound() {
-    try {
-      lake.current ??= makeLake()
-      setSound(!sound)
-      await lake.current.set(!sound)
-    } catch {
-      setSound(false)
-    }
-  }
   return (
     <header
       className={(scrolled ? 'down ' : '') + (open ? 'open' : '')}

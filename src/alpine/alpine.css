@@ -1,0 +1,286 @@
+.alpine .model-view {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+.alpine.webgl-ready .model-view {
+  opacity: 1;
+}
+.scene.alpine,
+.scene.alpine .cabin-entry {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.scene.alpine .model-view {
+  cursor: grab;
+}
+.scene.alpine[data-dragging] * {
+  cursor: grabbing;
+}
+.scene.alpine:not(.webgl-ready) .cabin-entry {
+  top: 0;
+  left: 0;
+  transform: translate3d(67vw, 31svh, 0);
+  width: 24%;
+  height: 38%;
+}
+.alpine .desk-object {
+  left: 0;
+  top: 0;
+  pointer-events: auto;
+}
+.alpine:not(.webgl-ready) .desk-object {
+  visibility: hidden;
+}
+.alpine .desk-object .laptop-screen {
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  background: transparent;
+  clip-path: none;
+}
+.alpine .desk-object:focus-visible .desk-click {
+  outline: 2px solid var(--accent);
+  border-radius: 50%;
+}
+.optics {
+  z-index: 6;
+  position: absolute;
+  bottom: max(5.3svh, 24px);
+  right: clamp(28px, 5.25vw, 132px);
+  display: flex;
+  padding: 4px;
+  gap: 2px;
+  border-radius: 42px;
+  border: 1px solid rgb(239 235 225 / 0.21);
+  background: rgb(11 24 31 / 0.48);
+  box-shadow:
+    inset 0 1px #ffffff0a,
+    0 9px 32px #0a131824;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  opacity: 0;
+  transition:
+    opacity 0.51s ease,
+    background-color 0.72s,
+    border-color 0.72s,
+    color 0.52s;
+  color: #fffcf2;
+}
+.optics button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 42px;
+  border-radius: 38px;
+  transition:
+    background-color 0.36s,
+    color 0.36s;
+  color: inherit;
+}
+.optics button:hover {
+  background: #edf4fa22;
+}
+.optics button[aria-pressed='true'] {
+  color: #ffdb9d;
+  background: #f8d29b24;
+}
+[data-theme='light'] .optics {
+  background: #fffff3a6;
+  border-color: #ffffffad;
+  color: #1e372e;
+}
+[data-theme='light'] .optics button:hover {
+  background: #35443517;
+}
+[data-theme='light'] .optics button[aria-pressed='true'] {
+  background: #25402fcf;
+  color: #fff5de;
+}
+.webgl-ready:not([data-approach]) .optics {
+  opacity: 1;
+}
+.alpine ~ .intro,
+.alpine ~ .hero-veil {
+  transition: opacity 0.44s;
+}
+.alpine:is([data-approach], :not([data-view='0'])) ~ :is(.intro, .hero-veil) {
+  pointer-events: none;
+  opacity: 0;
+}
+.alpine:is([data-approach], :not([data-view='0'])) ~ .intro {
+  visibility: hidden;
+  transition:
+    visibility 0.4s,
+    opacity 0.35s;
+}
+.alpine[data-returning][data-view='0'] ~ :is(.intro, .hero-veil) {
+  transition-delay: 0.76s;
+}
+.alpine[data-approach] * {
+  pointer-events: none;
+}
+.entry-dissolve {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  background: radial-gradient(ellipse at 50% 55%, #69442a, #1c1714 69%, #131817);
+}
+@media (max-width: 640px) {
+  .optics {
+    right: 50%;
+    transform: translateX(50%);
+    bottom: max(3.7svh, env(safe-area-inset-bottom));
+  }
+}
+
+.alpine .skiff-entry {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  cursor: zoom-in;
+  touch-action: pan-y pinch-zoom;
+}
+.alpine:not(.webgl-ready) .skiff-entry,
+.alpine:not([data-view='0']) .skiff-entry {
+  display: none;
+}
+.scene.alpine .cabin-entry:focus-visible::after {
+  opacity: 0.96;
+}
+.scene.alpine[data-dragging] {
+  cursor: grabbing;
+}
+@media (min-aspect-ratio: 9/10) and (max-aspect-ratio: 11/10) {
+  .scene.alpine ~ .intro {
+    position: absolute;
+    left: 6%;
+    top: 27%;
+    transform: translateY(-50%);
+    max-width: 86%;
+    margin: 0;
+  }
+  .scene.alpine ~ .intro h1 {
+    font-size: clamp(46px, 8.5vh, 88px);
+  }
+  .scene.alpine ~ .intro p {
+    font-size: clamp(15px, 1.95vh, 20px);
+    margin-top: 14px;
+  }
+  .scene.alpine ~ .intro .links {
+    margin-top: 19px;
+  }
+}
+
+.scene.alpine .scene-fallback {
+  transform: none;
+}
+.scene.alpine .scene-fallback img {
+  object-position: 73.2% 53.8%;
+}
+@media (max-aspect-ratio: 11/10) {
+  .scene.alpine .scene-fallback img {
+    object-position: 49.8% 66.8%;
+  }
+  .scene.alpine:not(.webgl-ready) .cabin-entry {
+    transform: translate3d(14vw, 44svh, 0);
+    width: 76%;
+    height: 34%;
+  }
+}
+@media (max-width: 375px), (max-height: 720px) and (max-aspect-ratio: 9/10) {
+  .scene.alpine ~ .intro {
+    top: 28%;
+    max-width: 91%;
+    left: 4.5%;
+  }
+  .scene.alpine ~ .intro h1 {
+    margin-block: clamp(7px, 1.8svh, 14px);
+    font-size: clamp(38px, 7.8svh, 49px);
+  }
+  .scene.alpine ~ .intro .eyebrow {
+    letter-spacing: 0.042em;
+    gap: 7px;
+    font-size: 10px;
+  }
+  .scene.alpine ~ .intro p {
+    font-size: 14px;
+    letter-spacing: 0.008em;
+    line-height: 1.5;
+  }
+  .scene.alpine ~ .intro .links {
+    gap: 7px;
+    margin-top: clamp(11px, 2.5svh, 18px);
+  }
+  .scene.alpine ~ .intro .links a {
+    font-size: 12px;
+    padding: 6px 10px;
+    gap: 6px;
+  }
+}
+@media (max-height: 630px) and (max-aspect-ratio: 9/10) {
+  .scene.alpine ~ .intro {
+    top: 28.1%;
+  }
+  .scene.alpine ~ .intro h1 {
+    font-size: 36px;
+    margin-block: 7px;
+  }
+  .scene.alpine ~ .intro p {
+    font-size: 13px;
+  }
+  .scene.alpine ~ .intro .eyebrow {
+    line-height: 1.28;
+  }
+  .scene.alpine ~ .intro .links {
+    margin-top: 10px;
+  }
+}
+
+@media (max-height: 520px) and (min-aspect-ratio: 7/5) {
+  .hero:has(.alpine) {
+    min-height: 348px;
+  }
+  .scene.alpine ~ .intro {
+    max-width: 48%;
+    margin-top: 7vh;
+    margin-left: 5%;
+  }
+  .scene.alpine ~ .intro h1 {
+    margin-block: 12px;
+    font-size: clamp(36px, 10vh, 50px);
+  }
+  .scene.alpine ~ .intro .eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.035em;
+    gap: 7px;
+  }
+  .scene.alpine ~ .intro p {
+    font-size: 14px;
+  }
+  .scene.alpine ~ .intro .links {
+    gap: 8px;
+    margin-top: 18px;
+  }
+  .scene.alpine ~ .intro .links a {
+    padding: 6px 10px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .scene.alpine .optics {
+    bottom: 12px;
+    right: 4vw;
+    transform: none;
+    padding: 2px;
+  }
+  .scene.alpine .optics button {
+    width: 38px;
+    height: 36px;
+  }
+}

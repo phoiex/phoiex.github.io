@@ -27,12 +27,17 @@ export function viewerMotion(
     print = {
       transform: `translate3d(${dx}px,${dy}px,0) scale(${s})`,
       clipPath: `inset(${top}% ${left}% ${vertical - top}% ${left}%)`,
-      opacity: 1,
+      opacity: 0,
     }
   }
-  return frame.animate(closing ? [rest, print] : [print, rest], {
+  // Cross the last few pixels over the physical print. Its perspective
+  // recedes slightly towards the far side of the wall.
+  const frames = closing
+    ? [rest, { offset: 0.865, opacity: 1 }, print]
+    : [print, { offset: 0.135, opacity: 1 }, rest]
+  return frame.animate(frames, {
     easing: closing ? 'cubic-bezier(.38,0,.5,1)' : 'cubic-bezier(.2,.8,.2,1)',
     duration: closing ? 365 : 580,
-    fill: closing ? 'forwards' : 'none',
+    fill: closing ? 'both' : 'backwards',
   })
 }

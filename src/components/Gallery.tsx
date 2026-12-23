@@ -44,6 +44,7 @@ function description(photo: Photo, lang: Lang) {
 
 export type GalleryHandle = {
   showAlbum: () => void
+  enlargePrint: (id: string, element: HTMLElement) => void
 }
 
 export default function Gallery({
@@ -70,6 +71,15 @@ export default function Gallery({
     () => ({
       showAlbum() {
         setCategory('featured')
+      },
+      enlargePrint(id, element) {
+        const featured = photos.filter((p) => p.featured)
+        const index = featured.findIndex((p) => p.id === id)
+        const position = index >= 0 ? index : photos.findIndex((p) => p.id === id)
+        if (position < 0) return
+        source.current = { element, index: position }
+        setCategory(index >= 0 ? 'featured' : 'all')
+        setIndex(position)
       },
     }),
     [],
@@ -150,7 +160,7 @@ export default function Gallery({
     const dialog = viewer.current
     if (!dialog || dialog.dataset.closing) return
     const frame = dialog.querySelector('.viewer-mat')!
-    frame.getAnimations().forEach((track) => track.cancel())
+    const opening = frame.getAnimations().find((track) => track.playState === 'running')
     if (photo && category === 'featured') {
       onFrame(photo.id)
       if (photo.featured && lastPrint.current !== photo.id) {
@@ -158,11 +168,16 @@ export default function Gallery({
         setEdition((n) => n + 1)
       }
     }
-    const closing = viewerMotion(
-      dialog,
-      source.current?.index === index ? (source.current?.element ?? null) : null,
-      true,
-    )
+    // A second tap partway through the zoom should retract the current
+    // image without snapping it to full size first.
+    if (opening) opening.reverse()
+    const closing =
+      opening ??
+      viewerMotion(
+        dialog,
+        source.current?.index === index ? (source.current?.element ?? null) : null,
+        true,
+      )
     if (!closing) return setIndex(null)
     dialog.dataset.closing = 'true'
     const finish = () => setIndex(null)

@@ -5,11 +5,12 @@ export function bookMotion(dialog: HTMLDialogElement, closing: boolean) {
   const volume = dialog.querySelector<HTMLElement>('.book-volume')!
   const binding = dialog.querySelector<HTMLElement>('.book-binding')!
   const desk = document.querySelector('.notebook-hotspot')!.getBoundingClientRect()
-  const dx = desk.left + desk.width / 2 - innerWidth / 2
-  const dy = desk.top + desk.height / 2 - innerHeight / 2
-  const width = volume.offsetWidth
-  const small = Math.min(0.78, (2 * desk.width) / width)
-  const pan = volume.getBoundingClientRect().left + width / 2 - innerWidth / 2
+  const view = dialog.getBoundingClientRect()
+  const spread = volume.getBoundingClientRect()
+  const dx = desk.left + desk.width / 2 - view.width / 2
+  const dy = desk.top + desk.height / 2 - view.height / 2
+  const small = Math.min(0.78, (2 * desk.width) / spread.width)
+  const pan = spread.x + spread.width / 2 - view.width / 2
   const tracks: Animation[] = []
   function animate(node: Element, frames: Keyframe[]) {
     tracks.push(
@@ -27,12 +28,12 @@ export function bookMotion(dialog: HTMLDialogElement, closing: boolean) {
       offset: 0,
       transform: pose(dx, dy, 72, 3, small),
       opacity: 0,
-      easing: 'cubic-bezier(.26,.04,.26,1)',
+      easing: 'cubic-bezier(.36,.01,.23,1)',
     },
     { offset: 0.09, opacity: 1 },
     { offset: 0.38, transform: pose(0, 5, 8, -2, 0.84), easing: 'cubic-bezier(.45,.01,.17,1)' },
-    { offset: 0.77, transform: pose(pan * 0.65, -4, 2, -0.5, 0.985), easing: 'ease-out' },
-    { offset: 1, transform: pose(pan, 0, 0, 0, 1), opacity: 1 },
+    { offset: 0.77, transform: pose(pan * 0.92, 0, 1.6, -0.32, 0.987), easing: 'ease-out' },
+    { offset: 1, transform: 'translate3d(' + pan + 'px,0,0)', opacity: 1 },
   ])
   const hinge = (node: Element, a: string, b: string) =>
     animate(node, [
@@ -42,9 +43,9 @@ export function bookMotion(dialog: HTMLDialogElement, closing: boolean) {
       { offset: 1, transform: b },
     ])
   hinge(binding, 'translateX(-25%)', 'translateX(0)')
-  hinge(dialog.querySelector('.book-front')!, 'rotateY(0deg)', 'rotateY(-179.95deg)')
+  hinge(dialog.querySelector('.book-front')!, 'rotateY(0deg)', 'rotateY(-180deg)')
   for (const part of dialog.querySelectorAll('.book-stock.left,.book-leaf[data-side="left"]'))
-    hinge(part, 'rotateY(180deg)', 'rotateY(.05deg)')
+    hinge(part, 'rotateY(180deg)', 'rotateY(0deg)')
   animate(dialog.querySelector('.book-shade')!, [
     { opacity: 0.86 },
     { offset: 0.42, opacity: 0.77 },

@@ -1,0 +1,246 @@
+/* The old wall remains available with motion reduction and without WebGL. */
+:root[data-lodge] .wall#wall {
+  display: none;
+}
+:root[data-lodge] .cabin-act .cabin-stage {
+  overflow: clip;
+  overflow-anchor: none;
+  height: 100dvh;
+  padding: 0;
+  display: block;
+  min-height: 0;
+  --room: 100dvh;
+}
+:root[data-lodge] .cabin-stage .cabin-interior {
+  top: 0;
+  bottom: 0;
+  height: 100%;
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.cabin-interior.alpine [hidden] {
+  display: none !important;
+}
+:root[data-lodge] .cabin-interior.alpine .interior-veil {
+  background: linear-gradient(180deg, #0a0e1270, transparent 19%, transparent 76%, #080e13a1);
+}
+:root[data-lodge] .cabin-interior.alpine .model-view {
+  cursor: grab;
+}
+.cabin-interior[data-dragging] * {
+  cursor: grabbing !important;
+}
+:root[data-lodge] .cabin-stage .cabin-stage-inner {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.32s,
+    visibility 0.32s;
+}
+:root[data-lodge] .cabin-interior[data-profile] ~ .cabin-stage-inner {
+  opacity: 1;
+  visibility: visible;
+}
+:root[data-lodge] .about-glass {
+  max-height: calc(100dvh - 202px);
+  overflow: auto;
+}
+/* The per-frame projection is already eased by the camera. */
+.cabin-interior.alpine :is(.mounted-art, .desk-object) {
+  transition: none;
+  transform-origin: 0 0;
+  touch-action: pan-y pinch-zoom;
+  -webkit-tap-highlight-color: transparent;
+}
+.cabin-interior .mounted-art {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  cursor: pointer;
+}
+.cabin-interior .mounted-art:not(.object-handle):is(:hover, :focus-visible) {
+  background: radial-gradient(ellipse at center, #ffedbc12, transparent 78%);
+}
+.cabin-interior :is(.desk-object, .mounted-art):focus-visible {
+  opacity: 1 !important;
+}
+.cabin-interior .mounted-art:focus-visible {
+  outline: 1px solid #ebbe7e;
+}
+.cabin-interior .mounted-art[data-anchor^='p0'] {
+  cursor: zoom-in;
+}
+.cabin-interior .object-handle svg {
+  position: absolute;
+  right: -5px;
+  top: -7px;
+  width: 31px;
+  height: 31px;
+  padding: 6px;
+  border-radius: 50%;
+  border: 1px solid #ffebc655;
+  color: #f5e7ca;
+  background: #1e1c16aa;
+  stroke-width: 1.45;
+  box-shadow: 0 2px 12px #211a1355;
+  transition: transform 0.3s;
+}
+.object-handle[aria-pressed='true'] svg {
+  animation: spin 5s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.cabin-interior .object-handle:hover svg {
+  transform: scale(1.14);
+}
+.compass {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  color: #fff6e6;
+}
+.compass button {
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  cursor: pointer;
+  color: inherit;
+  width: 44px;
+  height: 42px;
+  border-radius: 50%;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background 0.33s,
+    color 0.3s;
+}
+.compass button:active {
+  scale: 0.94;
+}
+.compass svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.48;
+}
+.compass .bearings,
+.compass button[data-turn] {
+  background: rgba(20, 25, 27, 0.54);
+  border: 1px solid #fff3d733;
+  box-shadow:
+    0 5px 24px #120e0c36,
+    inset 0 1px #fff1;
+  backdrop-filter: blur(17px) saturate(1.18);
+  -webkit-backdrop-filter: blur(17px) saturate(1.18);
+}
+.compass button[data-turn] {
+  position: absolute;
+  top: 50%;
+  left: 2vw;
+  width: 42px;
+  height: 42px;
+  opacity: 0.78;
+}
+.compass button[data-turn='-1'] {
+  right: 2vw;
+  left: auto;
+}
+.compass button[data-turn] svg {
+  width: 25px;
+  height: 25px;
+}
+.compass .bearings {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(3.7dvh, 18px, env(safe-area-inset-bottom));
+  padding: 4px;
+  border-radius: 48px;
+  pointer-events: auto;
+}
+.compass button:hover {
+  background-color: #eae5db26;
+  opacity: 1;
+}
+.compass button:is([aria-pressed='true'], [aria-expanded='true']) {
+  background: #ffdfac27;
+  color: #ffdb9b;
+}
+.compass [data-bio] {
+  margin-left: 9px;
+  position: relative;
+}
+.compass [data-bio]::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  height: 18px;
+  width: 1px;
+  background: #f6ebd341;
+}
+:root[data-theme='light'] .compass {
+  color: #253e37;
+}
+:root[data-theme='light'] .compass :is(.bearings, button[data-turn]) {
+  background: #fcf8ecbf;
+  border-color: #fff7eabf;
+}
+:root[data-theme='light'] .compass button:is([aria-pressed='true'], [aria-expanded='true']) {
+  background: #234436dc;
+  color: #fff5e5;
+}
+.cabin-interior .compass,
+.cabin-interior .object-handle svg {
+  transition: opacity 0.18s ease;
+}
+:root[data-travel] .cabin-interior .compass,
+:root[data-travel] .object-handle svg,
+:root:has(.study-book[open], .gallery-viewer[open])
+  .cabin-interior
+  :is(.compass, .object-handle svg) {
+  opacity: 0;
+  transition-duration: 0.09s;
+}
+
+.cabin-interior:not(.webgl-ready) :is(.compass, .mounted-art) {
+  visibility: hidden;
+}
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  :root[data-lodge] .cabin-stage .about-glass {
+    max-width: 100%;
+    margin: auto;
+  }
+  :root[data-lodge] .cabin-interior[data-profile] .model-view {
+    filter: blur(12px);
+  }
+  .cabin-interior[data-profile] :is(.desk-object, .mounted-art) {
+    visibility: hidden;
+  }
+  .compass button[data-turn] {
+    width: 39px;
+    height: 39px;
+    left: 12px;
+    top: 74%;
+  }
+  .compass button[data-turn='-1'] {
+    right: 12px;
+    left: auto;
+  }
+  .compass .bearings {
+    bottom: max(2.8dvh, 17px, env(safe-area-inset-bottom));
+  }
+}

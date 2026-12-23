@@ -36,9 +36,9 @@ export default function ResearchVisual({ kind, active, light }: VisualProps) {
 
     function resize() {
       if (!canvas || !ctx) return
-      const rect = canvas.getBoundingClientRect()
-      w = Math.max(1, rect.width)
-      h = Math.max(1, rect.height)
+      // The live illustration is printed at page size even during a 3D turn.
+      w = Math.max(1, canvas.clientWidth)
+      h = Math.max(1, canvas.clientHeight)
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
       canvas.width = Math.round(w * dpr)
       canvas.height = Math.round(h * dpr)

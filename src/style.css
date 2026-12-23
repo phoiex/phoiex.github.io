@@ -376,6 +376,10 @@ header:not(.down):not(.open) .tools {
   background: var(--bg-base);
 }
 
+.hero, .hero :is(.eyebrow, .intro p) {
+  transition: color .45s ease-in-out .12s;
+}
+
 .scene,
 .scene-fallback,
 .scene-fallback img,
@@ -431,6 +435,24 @@ header:not(.down):not(.open) .tools {
 .hero-veil {
   z-index: 3;
   pointer-events: none;
+}
+
+/* Gradients are discrete images. Fade two independent panes to keep
+   the wash in step with the change of light on the mountains. */
+.hero-veil::before,
+.hero-veil::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transition: opacity .76s cubic-bezier(.33,0,.67,1);
+}
+.hero-veil::after, [data-theme='light'] .hero-veil::before {
+  opacity: 0;
+}
+[data-theme='light'] .hero-veil::after {
+  opacity: 1;
+}
+.hero-veil::before {
   background:
     linear-gradient(
       95deg,
@@ -446,10 +468,9 @@ header:not(.down):not(.open) .tools {
       transparent 86%,
       rgba(9, 16, 20, 0.96) 100%
     );
-  transition: background 0.6s ease;
 }
 
-[data-theme='light'] .hero-veil {
+.hero-veil::after {
   background:
     linear-gradient(
       95deg,
@@ -1430,7 +1451,7 @@ footer .links {
   .scene-fallback img {
     object-position: 60% 57%;
   }
-  .hero-veil {
+  .hero-veil::before {
     background: linear-gradient(
       180deg,
       rgba(7, 13, 18, 0.56) 0%,
@@ -1439,7 +1460,7 @@ footer .links {
       rgba(9, 16, 20, 0.94) 100%
     );
   }
-  [data-theme='light'] .hero-veil {
+  .hero-veil::after {
     background: linear-gradient(
       180deg,
       rgba(243, 239, 230, 0.8) 0%,

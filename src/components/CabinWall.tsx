@@ -67,14 +67,29 @@ type Props = {
   lang: Lang
   photoId: string
   onAlbum: () => void
+  onPrint: (id: string, element: HTMLElement) => void
 }
-export default function CabinWall({ lang, onAlbum, photoId }: Props) {
+export default function CabinWall({ lang, onAlbum, photoId, onPrint }: Props) {
   const photos = images as Photo[]
   const photo = photos.find((p) => p.id === photoId) ?? photos.find((p) => p.featured) ?? photos[0]
   return (
     <section id="wall" className="room-shot wall" tabIndex={-1} aria-label={controls.wall[lang]}>
       <RoomLight />
-      <div className="exhibits" data-reveal>
+      <div
+        className="exhibits"
+        data-reveal
+        onPointerMove={(event) => {
+          if (event.pointerType !== 'mouse') return
+          const frame = event.currentTarget
+          const { x, y, width, height } = frame.getBoundingClientRect()
+          frame.style.setProperty('--yaw', ((event.clientX - x) / width - 0.5) * -8 + 'deg')
+          frame.style.setProperty('--pitch', ((event.clientY - y) / height - 0.5) * 5 + 'deg')
+        }}
+        onPointerLeave={(event) => {
+          event.currentTarget.style.removeProperty('--yaw')
+          event.currentTarget.style.removeProperty('--pitch')
+        }}
+      >
         <button
           className="exhibit exhibit-works"
           aria-controls="works"
@@ -103,15 +118,21 @@ export default function CabinWall({ lang, onAlbum, photoId }: Props) {
             <ArrowUpRight />
           </span>
         </button>
-        <a className="exhibit exhibit-gallery" href="#gallery" onClick={onAlbum}>
-          <span className="artwork">
+        <div className="exhibit exhibit-gallery">
+          <button
+            type="button"
+            className="artwork"
+            aria-label={photo?.title[lang] || controls.album[lang]}
+            onClick={(e) => photo && onPrint(photo.id, e.currentTarget)}
+            disabled={!photo}
+          >
             <img loading="lazy" src={photo?.thumb ?? '/prints/alpine-plate.webp'} alt="" />
-          </span>
-          <span className="plaque">
+          </button>
+          <a className="plaque" href="#gallery" onClick={onAlbum}>
             {headings.gallery[lang]}
             <ArrowUpRight />
-          </span>
-        </a>
+          </a>
+        </div>
       </div>
     </section>
   )
