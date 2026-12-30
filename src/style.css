@@ -635,7 +635,7 @@ h1 {
 
 .cabin-interior,
 .interior-media,
-.interior-media > img,
+.interior-media > .room-image > img,
 .interior-fx,
 .interior-veil {
   position: absolute;
@@ -658,18 +658,13 @@ h1 {
   min-width: calc(100% / var(--desk-edge));
 }
 
-.interior-media > img {
+.interior-media > .room-image > img {
   object-fit: cover;
   object-position: left 72%;
-  transition: opacity 0.75s ease;
 }
 
-.interior-media > img + img {
-  opacity: 0;
-}
-
-[data-theme='light'] .interior-media > img + img {
-  opacity: 1;
+.room-image {
+  display: contents;
 }
 
 .interior-fx {
@@ -1545,4 +1540,27 @@ footer .links {
     transition-duration: 0.01ms !important;
     animation: none !important;
   }
+}
+
+/* Avoid repainting fixed backgrounds and filtering the entire viewport while
+   scrolling. The translucent surfaces already have their own tint. */
+:root[data-lite] {
+  scroll-behavior: auto;
+}
+:root[data-lite] body {
+  background-attachment: scroll;
+}
+:root[data-lite] header:is(.down, .open) {
+  background: var(--bg-base);
+}
+:root[data-lite] :is(header.down, header.open, .journal-screen, .about-glass, .paper,
+  .project-card, .exploring-card, .book-shroud),
+:root[data-lite] .room-light > div::after,
+:root[data-lite] #gallery .room-light > div::after,
+:root[data-lite] .gallery-viewer::backdrop {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-lite] .live-dot {
+  animation: none;
 }

@@ -1,3 +1,4 @@
+import RoomImage from './RoomImage'
 import { controls } from '../data/controls'
 import type { Lang } from '../data/profile'
 import { openLaptop } from './cabinTour'
@@ -59,7 +60,7 @@ export default function DeskLaptop({ lang }: { lang: Lang }) {
         />
       </svg>
       <span className="laptop-screen" aria-hidden="true">
-        <img src="/prints/alpine-plate.webp" alt="" loading="lazy" />
+        <RoomImage src="/prints/alpine-plate.webp" />
       </span>
       <DeskClick />
     </button>

@@ -1,3 +1,5 @@
+import { staticTour } from './tourMode'
+
 // Match the crop and position of the print as it enters the darkroom. Animate
 // a uniform scale plus an unclipping border so portraits are never squashed.
 export function viewerMotion(
@@ -6,7 +8,7 @@ export function viewerMotion(
   closing = false,
 ) {
   const frame = dialog.querySelector<HTMLElement>('.viewer-mat')!
-  if (!frame.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  if (!frame.animate || staticTour()) return
   const { width: w, height: h, x, y } = frame.getBoundingClientRect()
   if (!w || !h) return
   const rest = {

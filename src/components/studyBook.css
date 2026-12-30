@@ -543,3 +543,15 @@
     right: 0;
   }
 }
+
+/* WebKit can still paint the reverse of the rotated cover over the first
+   page. The still tour opens directly to the spread and needs no cover. */
+:root[data-lite] .book-front {
+  display: none;
+}
+:root[data-lite] .book-binding {
+  perspective: none;
+}
+:root[data-lite] .book-shroud {
+  background: #040b0ce6;
+}

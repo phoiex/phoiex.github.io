@@ -2,6 +2,14 @@
 
 冰柠檬（Ice Lemon）的中英文个人网站。使用 React、TypeScript 和 Vite，构建后输出到 `dist/`。首页中文正文预渲染为 HTML，浏览器接管主题、语言、环境音和画廊。无需数据库和服务器端运行时。
 
+## 手机与轻量版
+
+手机、触屏、窄窗口、开启减少动态效果或省流量的设备默认显示轻量版。点木屋进入书桌，点手账看研究，点电脑看履历。简介和作品墙可以直接下滑浏览。精选画廊先显示缩略图，点开照片后加载大图。
+
+- `?lite=1` 可在电脑上直接打开轻量版。宽屏且使用精细指针的设备默认尝试 3D。移动设备可用 `?3d=1` 尝试 3D，仍遵循减少动态效果、网络和设备性能限制。
+- `npm run dev` 和 `npm run build` 自动从原图生成 `public/compact/`，无需提交该目录。
+- 构建后执行 `npx playwright install chromium` 和 `npm run test:mobile` 检查手机首屏资源、书桌和画廊。已有 Google Chrome 时也可直接执行 `CHROME_CHANNEL=chrome npm run test:mobile`。
+
 ## 本地 3D 试验
 
 在这个工作副本运行 `SKIP_GITHUB_SYNC=1 npm run build`，再运行 `npm run preview -- --host 127.0.0.1 --port 5263`。打开 [湖畔](http://127.0.0.1:5263/#home) 或 [原版对照](http://127.0.0.1:5263/?classic=1#home)。
@@ -13,7 +21,7 @@
 - [右侧壁炉](http://127.0.0.1:5263/#hearth)旁的唱机与页首环境音开关同步，初始静音。
 - [身后](http://127.0.0.1:5263/#library)的两幅装裱作品分别打开项目和论文，木门通往湖畔。
 
-Three.js 在浏览器内生成山谷、松林、木屋和室内陈设。山谷地形与天空分别在 `src/alpine/basin.ts` 和 `materials.ts` 中定义，湖面使用镜像相机。远峰按原版山脊起伏构建，岩面纹理取自 `public/scenes/cabin-morning.webp` 的雪山区域。替换这张图时，需要在 `basin.ts` 中重新校准山脊采样范围。室内由独立的近景模型承接，四面共享相机。改变家具位置时，同步调整 `interiorPlan.ts` 中的投影坐标。四幅 `public/scenes/alpine-*.webp` 仅供模型加载时显示。开启减少动态效果或无法使用 WebGL 2 时会回到原版场景。
+Three.js 在浏览器内生成山谷、松林、木屋和室内陈设。山谷地形与天空分别在 `src/alpine/basin.ts` 和 `materials.ts` 中定义，湖面使用镜像相机。远峰按原版山脊起伏构建，岩面纹理取自 `public/scenes/cabin-morning.webp` 的雪山区域。替换这张图时，需要在 `basin.ts` 中重新校准山脊采样范围。室内由独立的近景模型承接，四面共享相机。改变家具位置时，同步调整 `interiorPlan.ts` 中的投影坐标。四幅 `public/scenes/alpine-*.webp` 用于轻量版和模型加载期间的湖景。无法使用 WebGL 2 或渲染持续严重卡顿时会切换到轻量版。
 
 ## 本地预览
 

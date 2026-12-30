@@ -1,3 +1,6 @@
+import RoomImage from './RoomImage'
+import { useContext } from 'react'
+import { Tour } from './tourMode'
 import { ArrowUpRight, ArrowLeft } from 'lucide-react'
 import { headings, type Lang } from '../data/profile'
 import { controls } from '../data/controls'
@@ -7,11 +10,11 @@ import { returnToWall, viewWallItem } from './cabinTour'
 import type { Photo } from './Gallery'
 
 export function RoomLight({ scene = 'wall' }: { scene?: 'wall' | 'interior' }) {
+  const { light } = useContext(Tour)
   return (
     <div className="room-light" aria-hidden="true">
       <div>
-        <img loading="lazy" decoding="async" src={'/scenes/' + scene + '-night.webp'} alt="" />
-        <img loading="lazy" decoding="async" src={'/scenes/' + scene + '-morning.webp'} alt="" />
+        <RoomImage src={'/scenes/' + scene + (light ? '-morning.webp' : '-night.webp')} />
       </div>
     </div>
   )
@@ -97,7 +100,7 @@ export default function CabinWall({ lang, onAlbum, photoId, onPrint }: Props) {
           type="button"
         >
           <span className="artwork">
-            <img loading="lazy" src="/prints/workstation.webp" alt="" />
+            <RoomImage src="/prints/workstation.webp" />
           </span>
           <span className="plaque">
             {headings.works[lang]}

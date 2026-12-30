@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { Tour } from './tourMode'
+import { useContext, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { viewerLabels } from '../data/gallery'
 import type { Lang } from '../data/profile'
@@ -47,6 +48,7 @@ const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matc
 
 type RailProps = Props & { startId?: string; onCurrent: (id: string) => void }
 export function ExhibitionRail({ photos, lang, onOpen, startId, onCurrent }: RailProps) {
+  const { mode } = useContext(Tour)
   const track = useRef<HTMLDivElement>(null)
   const go = useRef<(step: number) => void>(() => {})
   const select = useRef<(id: string) => void>(onCurrent)
@@ -271,7 +273,7 @@ export function ExhibitionRail({ photos, lang, onOpen, startId, onCurrent }: Rai
                 <img
                   className="exhibition-print"
                   alt={title}
-                  src={photo.src}
+                  src={mode === 'still' ? photo.thumb : photo.src}
                   width={photo.width}
                   height={photo.height}
                   loading="lazy"

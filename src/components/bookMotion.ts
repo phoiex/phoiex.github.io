@@ -1,7 +1,9 @@
+import { staticTour } from './tourMode'
+
 // The front board and the reverse leaf share a hinge. Their normals are
 // opposite so that the inside paper becomes visible as the cover passes 90°.
 export function bookMotion(dialog: HTMLDialogElement, closing: boolean) {
-  if (matchMedia('(prefers-reduced-motion:reduce)').matches || !dialog.animate) return []
+  if (staticTour() || !dialog.animate) return []
   const volume = dialog.querySelector<HTMLElement>('.book-volume')!
   const binding = dialog.querySelector<HTMLElement>('.book-binding')!
   const desk = document.querySelector('.notebook-hotspot')!.getBoundingClientRect()

@@ -1,3 +1,4 @@
+import RoomImage from './RoomImage'
 import { useEffect, useRef } from 'react'
 
 import DeskLaptop from './DeskLaptop'
@@ -10,10 +11,11 @@ import './interior.css'
 type Props = {
   lang: Lang
   light: boolean
+  animated: boolean
 }
 
 // Snow and morning mist are clipped to the A-frame window.
-export default function CabinInterior({ light, lang }: Props) {
+export default function CabinInterior({ light, lang, animated }: Props) {
   const plate = useRef<HTMLDivElement>(null)
   const hostRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -23,9 +25,9 @@ export default function CabinInterior({ light, lang }: Props) {
   useEffect(() => {
     const host = hostRef.current
     const canvas = canvasRef.current
-    if (!host || !canvas) return
+    if (!host) return
     const surface = plate.current!
-    const ctx = canvas.getContext('2d')
+    const ctx = canvas?.getContext('2d')
 
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
     let w = 0
@@ -43,7 +45,7 @@ export default function CabinInterior({ light, lang }: Props) {
     }))
 
     function resize() {
-      if (!host || !canvas) return
+      if (!host) return
       // The right edge of the composition falls between the cup and the former
       // album position. Use one crop for the illustration, the glass and hit areas.
       const right = Number(getComputedStyle(host).getPropertyValue('--desk-edge')) || 0.839
@@ -56,7 +58,7 @@ export default function CabinInterior({ light, lang }: Props) {
         left: host.clientWidth - w * right + 'px',
         top: (host.clientHeight - h) * 0.72 + 'px',
       })
-      if (!ctx) return
+      if (!ctx || !canvas) return
       const dpr = Math.min(window.devicePixelRatio || 1, 2, 2200 / w)
       canvas.width = Math.max(1, Math.round(w * dpr))
       canvas.height = Math.max(1, Math.round(h * dpr))
@@ -142,9 +144,13 @@ export default function CabinInterior({ light, lang }: Props) {
 
     const observer = new ResizeObserver(() => {
       resize()
-      schedule()
+      if (ctx) schedule()
     })
     observer.observe(host)
+    if (!ctx) {
+      resize()
+      return () => observer.disconnect()
+    }
     const io = new IntersectionObserver(
       (entries) => {
         visible = Boolean(entries[0]?.isIntersecting)
@@ -170,7 +176,7 @@ export default function CabinInterior({ light, lang }: Props) {
       redraw.current = () => {}
       document.removeEventListener('visibilitychange', schedule)
     }
-  }, [])
+  }, [animated])
 
   useEffect(() => {
     lightRef.current = light
@@ -180,9 +186,8 @@ export default function CabinInterior({ light, lang }: Props) {
   return (
     <div className="cabin-interior" ref={hostRef}>
       <div className="interior-media" ref={plate}>
-        <img src="/scenes/interior-night.webp" alt="" loading="lazy" decoding="async" />
-        <img src="/scenes/interior-morning.webp" alt="" loading="lazy" decoding="async" />
-        <canvas ref={canvasRef} className="interior-fx" aria-hidden="true" />
+        <RoomImage src={light ? '/scenes/interior-morning.webp' : '/scenes/interior-night.webp'} />
+        {animated && <canvas ref={canvasRef} className="interior-fx" aria-hidden="true" />}
         <DeskLaptop lang={lang} />
         <button
           className="desk-object notebook-hotspot"

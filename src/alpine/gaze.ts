@@ -54,10 +54,11 @@ export function gaze(host: HTMLElement, signal: AbortSignal, eye: PerspectiveCam
       el.setAttribute('aria-pressed', String(el.dataset.stop === id)),
     )
   }
+  const biography = host.parentElement!.querySelector<HTMLElement>('.cabin-stage-inner')!
   function profile(show: boolean) {
     host.toggleAttribute('data-profile', show)
     host.querySelector('[data-bio]')?.setAttribute('aria-expanded', String(show))
-    host.parentElement!.querySelector<HTMLElement>('.cabin-stage-inner')!.inert = !show
+    biography.inert = !show
   }
   let holdDrift = false
   let needsPose = false
@@ -309,7 +310,7 @@ export function gaze(host: HTMLElement, signal: AbortSignal, eye: PerspectiveCam
   signal.addEventListener(
     'abort',
     () => {
-      host.parentElement?.querySelector('.cabin-stage-inner')?.removeAttribute('inert')
+      biography.inert = false
     },
     { once: true },
   )

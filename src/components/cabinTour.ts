@@ -1,3 +1,4 @@
+import { staticTour } from './tourMode'
 import { useEffect, useState } from 'react'
 import { laptopMotion } from './laptopMotion'
 export type Destination =
@@ -31,6 +32,7 @@ export function lookAround(id: 'research' | 'library' | 'wall' | 'hearth', repla
   mark(id, replace)
 }
 function chapter(id: Destination) {
+  if (id === 'library' && !inside()) id = 'wall'
   if (id === 'hearth' || id === 'library' || (id === 'wall' && inside())) id = 'research'
   return document.getElementById(id === 'pillars' ? 'research' : id)!
 }
@@ -211,8 +213,7 @@ async function travel(from: Destination, to: Destination, action: 'zoom' | 'back
   const target = chapter(to)
   const physical = backwards ? target : origin
   const details = backwards ? origin : target
-  const moving =
-    !matchMedia('(prefers-reduced-motion:reduce)').matches && typeof target.animate === 'function'
+  const moving = !staticTour() && typeof target.animate === 'function'
   const screen = details.querySelector<HTMLElement>('.journal-screen')
   const returning = backwards && !!screen
   const duration = screen ? 940 : 730

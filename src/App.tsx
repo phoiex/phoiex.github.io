@@ -8,6 +8,7 @@ import { publications, paperFilters, type PaperTopic } from './data/publications
 import { journey } from './data/journey'
 import { now, plans, nowDate, plansDate } from './data/plans'
 import repos from './data/repos.generated.json'
+import { Tour, useTourMode } from './components/tourMode'
 import Alpine from './alpine/Alpine'
 import StudyBook from './components/StudyBook'
 import CabinWall, { RoomLight, WallTitle } from './components/CabinWall'
@@ -271,6 +272,7 @@ export default function App({
   const archive = useRef<GalleryHandle>(null)
 
   const [photoId, setPhotoId] = useState('p064')
+  const tour = useTourMode(light)
   const position = useCabinRoute()
   const audio = useLake()
   useEffect(() => {
@@ -287,7 +289,7 @@ export default function App({
 
   // Progressive scroll-reveal choreography (uses data-visible so React className updates never reset it)
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (tour.mode === 'still') return
     document.documentElement.classList.add('has-reveal')
     const nodes = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'))
     const io = new IntersectionObserver(
@@ -302,11 +304,14 @@ export default function App({
       { rootMargin: '0px 0px -6% 0px', threshold: 0.02 },
     )
     nodes.forEach((n) => io.observe(n))
-    return () => io.disconnect()
-  }, [])
+    return () => {
+      io.disconnect()
+      document.documentElement.classList.remove('has-reveal')
+    }
+  }, [tour.mode])
 
   return (
-    <>
+    <Tour.Provider value={tour}>
       <Header
         audio={audio}
         position={position}
@@ -318,7 +323,7 @@ export default function App({
       <main>
         {/* Act I: Exterior Alpine Lake & Cabin */}
         <section id="home" className="hero">
-          <Alpine light={light} lang={lang} />
+          <Alpine lang={lang} />
           <div className="hero-veil" aria-hidden="true" />
           <div className="intro">
             <div className="eyebrow">{profile.eyebrow[lang]}</div>
@@ -332,7 +337,6 @@ export default function App({
         <section id="research" tabIndex={-1} className="cabin-act room-shot">
           <div className="cabin-stage">
             <Alpine
-              light={light}
               lang={lang}
               room
               audio={audio}
@@ -388,6 +392,6 @@ export default function App({
           <ArrowUp size={18} />
         </a>
       </footer>
-    </>
+    </Tour.Provider>
   )
 }

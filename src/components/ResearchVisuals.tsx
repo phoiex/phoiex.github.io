@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react'
+import { useContext, useEffect, useRef } from 'react'
+import { Tour } from './tourMode'
 
 type VisualProps = {
   kind: 'affective' | 'long-context' | 'audio'
@@ -7,6 +8,7 @@ type VisualProps = {
 }
 
 export default function ResearchVisual({ kind, active, light }: VisualProps) {
+  const { mode } = useContext(Tour)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const activeRef = useRef(active)
   const lightRef = useRef(light)
@@ -26,7 +28,7 @@ export default function ResearchVisual({ kind, active, light }: VisualProps) {
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
-    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const animate = mode !== 'still'
     let w = 0
     let h = 0
     let rafId = 0
@@ -43,6 +45,7 @@ export default function ResearchVisual({ kind, active, light }: VisualProps) {
       canvas.width = Math.round(w * dpr)
       canvas.height = Math.round(h * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      schedule()
     }
 
     function onMove(e: PointerEvent) {
@@ -322,7 +325,7 @@ export default function ResearchVisual({ kind, active, light }: VisualProps) {
       if (!ctx) return
       const dt = prev ? Math.min((ts - prev) / 1000, 0.05) : 0.016
       prev = ts
-      if (!motionQuery.matches) t += dt
+      if (animate) t += dt
 
       ctx.clearRect(0, 0, w, h)
       const isLight = lightRef.current
@@ -332,7 +335,7 @@ export default function ResearchVisual({ kind, active, light }: VisualProps) {
       else if (kind === 'long-context') drawLongContext(ctx, t, isLight, isActive)
       else drawAudio(ctx, t, isLight, isActive)
 
-      if (visible && !document.hidden && !motionQuery.matches) {
+      if (visible && !document.hidden && animate) {
         rafId = requestAnimationFrame(tick)
       }
     }
@@ -355,7 +358,6 @@ export default function ResearchVisual({ kind, active, light }: VisualProps) {
     io.observe(canvas)
 
     resize()
-    schedule()
 
     canvas.addEventListener('pointermove', onMove, { passive: true })
     canvas.addEventListener('pointerleave', onLeave, { passive: true })
@@ -370,7 +372,7 @@ export default function ResearchVisual({ kind, active, light }: VisualProps) {
       window.removeEventListener('resize', resize)
       document.removeEventListener('visibilitychange', schedule)
     }
-  }, [kind])
+  }, [kind, mode])
 
   return (
     <div className="research-visual" aria-hidden="true">

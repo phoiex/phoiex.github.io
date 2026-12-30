@@ -111,6 +111,7 @@ export async function mount({ host, room, signal, onReady, onError, onEnter, onV
     alpha: false,
     antialias: true,
     powerPreference: 'high-performance',
+    failIfMajorPerformanceCaveat: true,
   })
   if (!context) throw new Error('WebGL2 unavailable')
   const renderer = new WebGLRenderer({ canvas, context, antialias: true, alpha: false })
@@ -192,7 +193,8 @@ export async function mount({ host, room, signal, onReady, onError, onEnter, onV
     then = 0,
     frame = 0,
     quality = 1,
-    slow = 0
+    slow = 0,
+    stalls = 0
   let down: PointerEvent | undefined,
     drag = false,
     px = 0,
@@ -416,6 +418,10 @@ export async function mount({ host, room, signal, onReady, onError, onEnter, onV
   function draw(ms: number) {
     if (signal.aborted || (loaded && covered())) return
     const now = ms / 1000
+    // Software rendering can take seconds per frame, long before the normal
+    // resolution adjustment has enough samples. Leave the page usable.
+    stalls = then && now - then > 0.3 && !entry && visible && !document.hidden ? stalls + 1 : 0
+    if (stalls >= 4) return onError()
     const dt = then ? clamp(now - then, 0.001, 0.11) : 0.017
     then = now
     u.time.value += dt

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import {
   MountainSnow,
   Sailboat,
@@ -13,6 +13,7 @@ import {
   Camera,
   Disc3,
 } from 'lucide-react'
+import { Tour } from '../components/tourMode'
 import Scene from '../components/Scene'
 import CabinInterior from '../components/CabinInterior'
 import DeskClick from '../components/DeskClick'
@@ -33,7 +34,6 @@ import './room.css'
 
 type Props = {
   lang: Lang
-  light: boolean
   room?: boolean
   audio?: ReturnType<typeof useLake>
   onPrint?: (id: string, el: HTMLElement) => void
@@ -47,36 +47,27 @@ const directions = [
 ] as const
 const lenses = [MountainSnow, Sailboat, Layers2]
 
-export default function Alpine({ lang, light, room = false, audio, onPrint, onAlbum }: Props) {
+export default function Alpine({ lang, room = false, audio, onPrint, onAlbum }: Props) {
   const ref = useRef<HTMLDivElement>(null)
-  const [classic, setClassic] = useState(false)
+  const { mode, light, fallback } = useContext(Tour)
   const [ready, setReady] = useState(false)
   const [view, setView] = useState<View>(0)
 
   useEffect(() => {
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const sync = () =>
-      setClassic(
-        motion.matches ||
-          new URLSearchParams(location.search).has('classic') ||
-          (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency < 4),
-      )
-    sync()
-    motion.addEventListener('change', sync)
-    return () => motion.removeEventListener('change', sync)
-  }, [])
-  useEffect(() => {
     const host = ref.current
-    if (!host || classic) return
+    if (!host || mode !== '3d') return
     if (room) changeRoomLayout(true)
     const ctrl = new AbortController()
+    let deadline: number | undefined
     const failed = () => {
-      if (!ctrl.signal.aborted) setClassic(true)
+      if (!ctrl.signal.aborted) fallback()
     }
     const observer = new IntersectionObserver(
       ([e]) => {
-        if (!e.isIntersecting) return
+        if (!e.isIntersecting || e.intersectionRatio < 0.01) return
         observer.disconnect()
+        // Do not strand visitors in a room with no controls if a texture stalls.
+        if (room) deadline = window.setTimeout(failed, 10000)
         import('./stage')
           .then(({ mount }) => {
             if (!ctrl.signal.aborted)
@@ -84,7 +75,10 @@ export default function Alpine({ lang, light, room = false, audio, onPrint, onAl
                 host,
                 room,
                 signal: ctrl.signal,
-                onReady: () => setReady(true),
+                onReady: () => {
+                  clearTimeout(deadline)
+                  setReady(true)
+                },
                 onView: setView,
                 onEnter: enterCabin,
                 onError: failed,
@@ -92,25 +86,28 @@ export default function Alpine({ lang, light, room = false, audio, onPrint, onAl
           })
           .catch(failed)
       },
-      { rootMargin: room ? '25% 0px' : '0px' },
+      { threshold: 0.01 },
     )
     observer.observe(host)
     return () => {
       if (room) changeRoomLayout(false)
+      clearTimeout(deadline)
       ctrl.abort()
       observer.disconnect()
       setReady(false)
       setView(0)
     }
-  }, [classic, room])
-  if (classic)
-    return room ? (
-      <CabinInterior light={light} lang={lang} />
-    ) : (
-      <Scene light={light} onEnter={enterCabin} enterLabel={controls.enter[lang]} />
-    )
+  }, [mode, room, fallback])
+
+  if (room && mode !== '3d')
+    return <CabinInterior light={light} lang={lang} animated={mode === 'classic'} />
+  if (mode === 'classic')
+    return <Scene light={light} onEnter={enterCabin} enterLabel={controls.enter[lang]} />
+
+  const state = light ? 'morning' : 'night'
   return (
     <div
+      key={mode}
       ref={ref}
       className={(room ? 'cabin-interior' : 'scene') + ' alpine' + (ready ? ' webgl-ready' : '')}
       data-playing={audio?.sound}
@@ -118,24 +115,24 @@ export default function Alpine({ lang, light, room = false, audio, onPrint, onAl
       data-day={light}
       data-view={view}
     >
-      {['night', 'morning'].map((state, i) => (
-        <picture key={state} className="scene-fallback">
-          {!room && (
-            <source
-              media="(max-aspect-ratio: 11/10)"
-              srcSet={'/scenes/alpine-' + state + '-phone.webp'}
-            />
-          )}
-          <img
-            alt=""
-            src={'/scenes/' + (room ? 'interior' : 'alpine') + '-' + state + '.webp'}
-            loading={room ? 'lazy' : 'eager'}
-            fetchPriority={i === Number(light) && !room ? 'high' : 'low'}
+      <picture className="scene-fallback">
+        {!room && (
+          <source
+            media="(max-aspect-ratio: 11/10)"
+            srcSet={'/compact/scenes/alpine-' + state + '-phone.webp'}
           />
-        </picture>
-      ))}
-      <canvas className="model-view" aria-hidden="true" />
-      {room ? (
+        )}
+        <img
+          alt=""
+          src={'/scenes/' + (room ? 'interior' : 'alpine') + '-' + state + '.webp'}
+          loading={room ? 'lazy' : 'eager'}
+          fetchPriority={room ? 'low' : 'high'}
+        />
+      </picture>
+      {mode === '3d' && <canvas className="model-view" aria-hidden="true" />}
+      {mode === 'still' ? (
+        <a className="cabin-entry" href="#research" aria-label={controls.enter[lang]} />
+      ) : room ? (
         <>
           <button
             data-anchor="laptop"

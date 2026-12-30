@@ -1,3 +1,4 @@
+import RoomImage from './RoomImage'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { headings, type Lang } from '../data/profile'
@@ -157,7 +158,7 @@ export default function StudyBook({ open, lang, light, active, select }: Props) 
           <div className="book-front" aria-hidden="true">
             <div className="cover-frame">
               <span className="cover-ornament" />
-              <img className="book-plate" src="/prints/alpine-plate.webp" loading="lazy" alt="" />
+              <RoomImage className="book-plate" src="/prints/alpine-plate.webp" />
               <span className="cover-ornament" />
             </div>
           </div>
@@ -165,7 +166,7 @@ export default function StudyBook({ open, lang, light, active, select }: Props) 
             <div className="leaf-scroll">
               <div className="leaf-intro">
                 <h2>{headings.research[lang]}</h2>
-                <img className="book-plate" src="/prints/alpine-plate.webp" loading="lazy" alt="" />
+                <RoomImage className="book-plate" src="/prints/alpine-plate.webp" />
               </div>
               {passage(0)}
             </div>

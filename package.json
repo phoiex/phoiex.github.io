@@ -8,7 +8,10 @@
     "build": "node scripts/sync-repos.mjs && tsc --noEmit && vite build",
     "preview": "vite preview",
     "photos:sync": "node scripts/sync-photos.mjs",
-    "postbuild": "node scripts/prerender.mjs"
+    "postbuild": "node scripts/prerender.mjs",
+    "test:mobile": "node scripts/test-mobile.mjs",
+    "predev": "node scripts/compact-images.mjs",
+    "prebuild": "node scripts/compact-images.mjs"
   },
   "dependencies": {
     "@fontsource-variable/cormorant-garamond": "^5.3.1",
@@ -25,6 +28,7 @@
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.180.0",
     "@vitejs/plugin-react": "^5.2.0",
+    "playwright": "^1.66.1",
     "sharp": "^0.35.6",
     "typescript": "^5.9.3",
     "vite": "^7.3.8"
