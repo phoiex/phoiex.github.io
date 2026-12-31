@@ -1,4 +1,5 @@
-import { staticTour } from './tourMode'
+import { liteTour } from './tourMode'
+import { softTravel } from './softTravel'
 import { useEffect, useState } from 'react'
 import { laptopMotion } from './laptopMotion'
 export type Destination =
@@ -148,11 +149,18 @@ export function useCabinRoute() {
       if (!document.getElementById(id)) return
       e.preventDefault()
       if (root.dataset.travel) return
-      navigate(id)
+      navigate(id, a.matches('.cabin-entry, .plaque') ? a : null)
     }
-    function navigate(id: Destination) {
-      mark(id)
-      go(id, true)
+    function navigate(id: Destination, source?: Element | null) {
+      softTravel(
+        chapter(id),
+        () => {
+          mark(id)
+          go(id, true)
+        },
+        source,
+        id === 'home' || id === 'wall',
+      )
     }
     function leave(event: KeyboardEvent) {
       if (
@@ -213,7 +221,20 @@ async function travel(from: Destination, to: Destination, action: 'zoom' | 'back
   const target = chapter(to)
   const physical = backwards ? target : origin
   const details = backwards ? origin : target
-  const moving = !staticTour() && typeof target.animate === 'function'
+  if (liteTour()) {
+    softTravel(
+      target,
+      () => {
+        mark(to)
+        target.scrollIntoView({ behavior: 'instant', block: 'start' })
+        target.focus({ preventScroll: true })
+      },
+      backwards ? null : physical.querySelector(object),
+      backwards,
+    )
+    return true
+  }
+  const moving = typeof target.animate === 'function'
   const screen = details.querySelector<HTMLElement>('.journal-screen')
   const returning = backwards && !!screen
   const duration = screen ? 940 : 730

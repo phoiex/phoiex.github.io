@@ -62,7 +62,7 @@ export default function DeskLaptop({ lang }: { lang: Lang }) {
       <span className="laptop-screen" aria-hidden="true">
         <RoomImage src="/prints/alpine-plate.webp" />
       </span>
-      <DeskClick />
+      <DeskClick label={controls.resume[lang]} />
     </button>
   )
 }

@@ -3,6 +3,7 @@ import {
   MountainSnow,
   Sailboat,
   Layers2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Images,
@@ -14,6 +15,7 @@ import {
   Disc3,
 } from 'lucide-react'
 import { Tour } from '../components/tourMode'
+import Snow from '../components/Snow'
 import Scene from '../components/Scene'
 import CabinInterior from '../components/CabinInterior'
 import DeskClick from '../components/DeskClick'
@@ -58,16 +60,13 @@ export default function Alpine({ lang, room = false, audio, onPrint, onAlbum }: 
     if (!host || mode !== '3d') return
     if (room) changeRoomLayout(true)
     const ctrl = new AbortController()
-    let deadline: number | undefined
     const failed = () => {
       if (!ctrl.signal.aborted) fallback()
     }
     const observer = new IntersectionObserver(
       ([e]) => {
-        if (!e.isIntersecting || e.intersectionRatio < 0.01) return
+        if (!e.isIntersecting) return
         observer.disconnect()
-        // Do not strand visitors in a room with no controls if a texture stalls.
-        if (room) deadline = window.setTimeout(failed, 10000)
         import('./stage')
           .then(({ mount }) => {
             if (!ctrl.signal.aborted)
@@ -75,10 +74,7 @@ export default function Alpine({ lang, room = false, audio, onPrint, onAlbum }: 
                 host,
                 room,
                 signal: ctrl.signal,
-                onReady: () => {
-                  clearTimeout(deadline)
-                  setReady(true)
-                },
+                onReady: () => setReady(true),
                 onView: setView,
                 onEnter: enterCabin,
                 onError: failed,
@@ -86,12 +82,11 @@ export default function Alpine({ lang, room = false, audio, onPrint, onAlbum }: 
           })
           .catch(failed)
       },
-      { threshold: 0.01 },
+      { rootMargin: room ? '25% 0px' : '0px' },
     )
     observer.observe(host)
     return () => {
       if (room) changeRoomLayout(false)
-      clearTimeout(deadline)
       ctrl.abort()
       observer.disconnect()
       setReady(false)
@@ -131,7 +126,16 @@ export default function Alpine({ lang, room = false, audio, onPrint, onAlbum }: 
       </picture>
       {mode === '3d' && <canvas className="model-view" aria-hidden="true" />}
       {mode === 'still' ? (
-        <a className="cabin-entry" href="#research" aria-label={controls.enter[lang]} />
+        <>
+          <div className="lake-light" aria-hidden="true" />
+          <Snow />
+          <a className="cabin-entry" href="#research" aria-label={controls.walkIn[lang]}>
+            <span className="door-caption">
+              {controls.walkIn[lang]}
+              <ChevronDown size={18} aria-hidden="true" />
+            </span>
+          </a>
+        </>
       ) : room ? (
         <>
           <button

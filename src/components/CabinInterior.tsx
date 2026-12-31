@@ -1,11 +1,12 @@
 import RoomImage from './RoomImage'
 import { useEffect, useRef } from 'react'
 
+import Snow from './Snow'
 import DeskLaptop from './DeskLaptop'
 import DeskClick from './DeskClick'
 import { openBook } from './cabinTour'
 import { controls } from '../data/controls'
-import type { Lang } from '../data/profile'
+import { headings, type Lang } from '../data/profile'
 import './interior.css'
 
 type Props = {
@@ -187,16 +188,17 @@ export default function CabinInterior({ light, lang, animated }: Props) {
     <div className="cabin-interior" ref={hostRef}>
       <div className="interior-media" ref={plate}>
         <RoomImage src={light ? '/scenes/interior-morning.webp' : '/scenes/interior-night.webp'} />
+        {!animated && <Snow windowOnly />}
         {animated && <canvas ref={canvasRef} className="interior-fx" aria-hidden="true" />}
         <DeskLaptop lang={lang} />
         <button
           className="desk-object notebook-hotspot"
           type="button"
-          aria-label={controls.notebook[lang]}
+          aria-label={animated ? controls.notebook[lang] : controls.researchBook[lang]}
           aria-controls="pillars"
           onClick={openBook}
         >
-          <DeskClick />
+          <DeskClick label={headings.research[lang]} />
         </button>
       </div>
       <div className="interior-veil" aria-hidden="true" />

@@ -1,7 +1,8 @@
 // The whole illustration is part of its parent button, including the fingertip.
-export default function DeskClick() {
+export default function DeskClick({ label }: { label?: string }) {
   return (
     <span className="desk-click" aria-hidden="true">
+      {label && <span className="desk-label">{label}</span>}
       <svg
         viewBox="0 0 44 44"
         fill="none"

@@ -13,6 +13,8 @@ import { ExhibitionRail, JustifiedRows } from './GalleryRows'
 import { galleryCategories, viewerLabels, type GalleryCategory } from '../data/gallery'
 import { gallery, type Lang, type T as Label } from '../data/profile'
 import images from '../data/photos.json'
+import { useSwipe } from './useSwipe'
+import { softMotion } from './tourMode'
 import { viewerMotion } from './viewerMotion'
 import './gallery.css'
 
@@ -63,7 +65,7 @@ export default function Gallery({
   const source = useRef<{ element: HTMLElement; index: number } | null>(null)
   const viewer = useRef<HTMLDialogElement>(null)
   const stripRef = useRef<HTMLDivElement>(null)
-  const start = useRef<{ x: number; y: number } | null>(null)
+  const zoom = useRef<Animation | undefined>(undefined)
   const open = index !== null
 
   useImperativeHandle(
@@ -123,8 +125,9 @@ export default function Gallery({
       dialog.setAttribute('open', '')
       dialog.querySelector('button')?.focus()
     }
-    viewerMotion(dialog, source.current?.element ?? null)
+    zoom.current = viewerMotion(dialog, source.current?.element ?? null)
     return () => {
+      zoom.current = undefined
       root.style.overflow = previous
       dialog.close?.()
       if (opener instanceof HTMLElement) opener.focus({ preventScroll: true })
@@ -144,6 +147,11 @@ export default function Gallery({
     size.observe(strip)
     return () => size.disconnect()
   }, [index])
+  const swipe = useSwipe(
+    (step) => move(step),
+    (el) => el.querySelector('.viewer-mat'),
+    (dx) => dx * 0.72,
+  )
   if (!photos.length) {
     return <p className="gallery-status">{gallery.empty[lang]}</p>
   }
@@ -151,7 +159,8 @@ export default function Gallery({
   const photo = index === null ? null : filtered[index]
   const details = photo && description(photo, lang)
   const move = (delta: number) => {
-    if (viewer.current?.dataset.closing) return
+    if (!delta || viewer.current?.dataset.closing) return
+    if (viewer.current && softMotion()) viewer.current.dataset.slide = delta < 0 ? 'prev' : 'next'
     setIndex((current) =>
       current === null ? null : (current + delta + filtered.length) % filtered.length,
     )
@@ -159,8 +168,10 @@ export default function Gallery({
   function close() {
     const dialog = viewer.current
     if (!dialog || dialog.dataset.closing) return
-    const frame = dialog.querySelector('.viewer-mat')!
-    const opening = frame.getAnimations().find((track) => track.playState === 'running')
+    const opening =
+      zoom.current?.playState === 'running' && source.current?.index === index
+        ? zoom.current
+        : undefined
     if (photo && category === 'featured') {
       onFrame(photo.id)
       if (photo.featured && lastPrint.current !== photo.id) {
@@ -266,22 +277,7 @@ export default function Gallery({
                 close()
               }
             }}
-            onTouchStart={(event) => {
-              if (stripRef.current?.contains(event.target as Node)) {
-                start.current = null
-                return
-              }
-              const point = event.touches[0]
-              start.current =
-                event.touches.length === 1 ? { x: point.clientX, y: point.clientY } : null
-            }}
-            onTouchEnd={(event) => {
-              if (!start.current) return
-              const dx = event.changedTouches[0].clientX - start.current.x
-              const dy = event.changedTouches[0].clientY - start.current.y
-              start.current = null
-              if (Math.abs(dx) > Math.max(44, Math.abs(dy) * 1.5)) move(dx < 0 ? 1 : -1)
-            }}
+            {...swipe}
           >
             <div className="viewer-topbar">
               <span className="viewer-counter">
@@ -359,7 +355,7 @@ export default function Gallery({
                       aria-current={i === index ? 'true' : undefined}
                       data-photo={item.id}
                       className={i === index ? 'film-thumb is-active' : 'film-thumb'}
-                      onClick={() => setIndex(i)}
+                      onClick={() => move(i - index!)}
                       aria-label={description(item, lang).title || String(i + 1)}
                     >
                       <img src={item.thumb} alt="" loading="lazy" />

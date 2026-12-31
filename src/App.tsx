@@ -289,7 +289,19 @@ export default function App({
 
   // Progressive scroll-reveal choreography (uses data-visible so React className updates never reset it)
   useEffect(() => {
-    if (tour.mode === 'still') return
+    if (tour.mode === 'still') {
+      // Keep mobile text visible during hydration. The weather only runs
+      // while the corresponding window or lake is in view.
+      const weather = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries)
+            entry.target.toggleAttribute('data-arrived', entry.intersectionRatio >= 0.01)
+        },
+        { threshold: 0.01 },
+      )
+      document.querySelectorAll('.scene.alpine, .cabin-interior').forEach((n) => weather.observe(n))
+      return () => weather.disconnect()
+    }
     document.documentElement.classList.add('has-reveal')
     const nodes = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'))
     const io = new IntersectionObserver(

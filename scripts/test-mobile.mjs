@@ -20,6 +20,7 @@ try {
   await page.route(engine, (route) => route.abort())
   page.setDefaultTimeout(5000)
   await page.goto(server.resolvedUrls.local[0])
+  await page.waitForSelector('html[data-lite][data-soft-motion] .door-caption')
   const hero = page.locator('#home img')
   assert.ok(
     await hero.evaluate((img) => img.naturalWidth > 0 && img.currentSrc.endsWith('-phone.webp')),
@@ -41,9 +42,32 @@ try {
     () => Math.abs(document.querySelector('#research').getBoundingClientRect().top) < 2,
   )
   await page.waitForFunction(() => document.querySelector('.interior-media img').naturalWidth > 0)
-  await page.locator('.notebook-hotspot').tap()
+  await page.waitForFunction(() => !document.querySelector('#home [data-arrived]'))
+  await page.locator('.notebook-hotspot .desk-label').tap()
   await page.locator('.study-book[data-phase="reading"]').waitFor()
   assert.equal(await page.locator('.book-front').isVisible(), false)
+  // Real touch input: the book and the print must move before touchend.
+  const touch = await page.context().newCDPSession(page)
+  async function drag(selector, dx) {
+    const el = page.locator(selector)
+    const before = await el.boundingBox()
+    const send = (type, x) =>
+      touch.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: x ? [{ x, y: 322 }] : [],
+      })
+    await send('touchStart', 195)
+    await send('touchMove', 195 + dx / 2)
+    await send('touchMove', 195 + dx)
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)))
+    const during = await el.boundingBox()
+    await send('touchEnd')
+    assert.ok((during.x - before.x) / dx > 0.5, selector + ' did not follow the finger')
+  }
+  await drag('.book-volume', -110)
+  await page.locator('.book-volume[data-right="true"]').waitFor()
+  await page.locator('.book-edge').tap()
+  await page.locator('.book-volume[data-right="false"]').waitFor()
   await page.locator('.book-edge').tap()
   await page.locator('.book-volume[data-right="true"]').waitFor()
   await page.locator('.book-close').tap()
@@ -56,20 +80,37 @@ try {
   await page.locator('nav a[href="#gallery"]').tap()
   await page.locator('.rail-frame').first().tap()
   await page.locator('.viewer-mat img[data-ready]').waitFor()
-  await page.locator('.film-thumb').nth(1).tap()
+  await page
+    .locator('.viewer-mat')
+    .evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
+  await drag('.viewer-mat', -100)
   await page.locator('.film-thumb.is-active:nth-child(2)').waitFor()
+  await page.locator('.film-thumb').nth(2).tap()
+  await page.locator('.film-thumb.is-active:nth-child(3)').waitFor()
   await page.locator('.gallery-close').tap()
   await page.locator('.gallery-viewer').waitFor({ state: 'detached' })
   assert.equal(await page.evaluate(() => document.documentElement.style.overflow), '')
   await page.locator('.brand').tap()
+  await page.waitForURL('**/#home')
+  await page.locator('.door-caption').tap()
+  await page.waitForURL('**/#research')
+  await page.goBack()
+  await page.waitForFunction(() => !document.documentElement.dataset.crossing && scrollY === 0)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.waitForFunction(() => !document.documentElement.hasAttribute('data-soft-motion'))
   await page.locator('.cabin-entry').tap()
   await page.waitForURL('**/#research')
+  await page.locator('.notebook-hotspot').tap()
+  await page.locator('.study-book[data-phase="reading"]').waitFor()
+  assert.equal(await page.locator('.book-volume').evaluate((el) => el.getAnimations().length), 0)
+  await page.locator('.book-close').tap()
+  await page.locator('.study-book').waitFor({ state: 'hidden' })
   assert.deepEqual(
     [...requests].filter((path) => engine.test(path)),
     [],
   )
   assert.deepEqual(errors, [])
-  console.log('Mobile navigation, desk, gallery and startup requests passed.')
+  console.log('Mobile navigation, gestures, reduced motion and startup requests passed.')
 } finally {
   await browser.close()
   await server?.close()

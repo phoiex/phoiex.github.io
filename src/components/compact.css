@@ -1,0 +1,508 @@
+/* Keep the doorway and its caption a single touch target. */
+.scene.alpine:not(.webgl-ready) a.cabin-entry {
+  inset: 42% 12% 0;
+  width: auto;
+  height: auto;
+  transform: none;
+  clip-path: none;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding-bottom: max(3.5svh, env(safe-area-inset-bottom));
+}
+.scene.alpine a.cabin-entry::after {
+  bottom: 36%;
+}
+.door-caption {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  font: 500 14px/1.5 var(--serif);
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+  color: #fff3d9;
+  text-shadow:
+    0 1px 5px #091014,
+    0 1px 12px #091014;
+}
+.door-caption:lang(en) {
+  font: 400 13px/1.5 var(--sans);
+  letter-spacing: 0.06em;
+}
+[data-theme='light'] .door-caption {
+  color: #302515;
+  text-shadow:
+    0 1px 6px #fff5e2,
+    0 1px 12px #fff5e2;
+}
+@media (min-aspect-ratio: 11/10) {
+  .scene.alpine:not(.webgl-ready) a.cabin-entry {
+    inset: 24% 6% 0 55%;
+  }
+}
+:root[data-lite] :is(header:not(.down):not(.open) .tools, .hero .links a) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-lite][data-theme='dark'] :is(header:not(.down):not(.open) .tools, .hero .links a) {
+  background: rgb(9 21 31 / 58%);
+}
+:root[data-lite] .hero .links a:active {
+  transform: scale(0.95);
+}
+:root[data-lite] .hero .links a:not(:active) {
+  transform: none;
+}
+
+/* Small pools of lamplight and their reflections, registered to the 780×1688
+   portrait photograph using the same cover crop as the underlying picture. */
+.lake-light,
+.snow,
+.desk-label {
+  display: none;
+}
+@media (max-aspect-ratio: 11/10) {
+  [data-soft-motion] .scene[data-arrived] .lake-light {
+    position: absolute;
+    display: block;
+    width: max(100%, calc(100svh * 780 / 1688));
+    height: max(100%, calc(100vw * 1688 / 780));
+    top: 66.8%;
+    left: 49.8%;
+    transform: translate(-49.8%, -66.8%);
+    pointer-events: none;
+  }
+  .lake-light::before,
+  .lake-light::after {
+    content: '';
+    position: absolute;
+    left: 13%;
+    width: 50%;
+  }
+  .lake-light::before {
+    top: 62%;
+    height: 14%;
+    background: radial-gradient(ellipse closest-side, #ffc17c5e, transparent);
+    animation: window-glow 4.6s ease-in-out alternate infinite;
+  }
+  .lake-light::after {
+    top: 78%;
+    height: 10%;
+    background:
+      radial-gradient(8% 1.4% at 48% 8%, #ffda9ab3, transparent),
+      radial-gradient(15% 1.2% at 24% 39%, #ffc88785, transparent),
+      radial-gradient(5% 1.4% at 37% 53%, #ffc887ac, transparent),
+      radial-gradient(11% 1.6% at 55% 72%, #efb46880, transparent),
+      radial-gradient(13% 1.1% at 21% 88%, #efb46896, transparent);
+    animation: lake-glints 3.6s ease-in-out alternate infinite;
+  }
+}
+@keyframes window-glow {
+  from {
+    opacity: 0.24;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+@keyframes lake-glints {
+  from {
+    transform: scaleX(0.72);
+    opacity: 0.18;
+  }
+  53% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(3%, 5%) scaleX(1.12);
+    opacity: 0.5;
+  }
+}
+[data-soft-motion][data-theme='dark'] [data-arrived] .snow {
+  display: block;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+[data-soft-motion][data-theme='dark'] [data-arrived] .window-snow {
+  inset: 4% 10% 32% 48%;
+  clip-path: polygon(42% 0, 100% 0, 100% 100%, 0 100%, 0 62%);
+}
+.snow i {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #eef6ff;
+  animation: snowfall 11s linear infinite;
+}
+.snow i:nth-child(3n) {
+  width: 3px;
+  height: 3px;
+  animation-duration: 7s;
+}
+.snow i:nth-child(3n + 1) {
+  background: #eef6ff9e;
+  animation-duration: 15s;
+}
+@keyframes snowfall {
+  from {
+    transform: translate3d(-8px, 0, 0);
+    opacity: 0;
+  }
+  24% {
+    opacity: 0.74;
+  }
+  52% {
+    transform: translate3d(12px, 11svh, 0);
+  }
+  76% {
+    opacity: 0.55;
+  }
+  to {
+    transform: translate3d(18px, 21svh, 0);
+    opacity: 0;
+  }
+}
+[data-soft-motion] [data-arrived] .door-caption svg {
+  animation: beckon 2.8s ease-in-out infinite;
+}
+@keyframes beckon {
+  50% {
+    transform: translateY(4px);
+    opacity: 0.55;
+  }
+}
+
+/* Each leader lands on an object at x ≈ 67% in the underlying 16:9 room.
+   Keep its label on the left even when the sides of the picture are cropped. */
+[data-lite] .interior-media {
+  container-type: inline-size;
+}
+[data-lite] .interior-media .desk-click svg {
+  display: none;
+}
+[data-lite] .interior-media .desk-click {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  width: min(315px, calc(92vw - 17.1cqw));
+  transform: translate(-100%, -50%);
+  top: 50%;
+  left: 32.25%;
+}
+[data-lite] .interior-media .laptop-hotspot .desk-click {
+  top: 42%;
+  left: 21%;
+}
+[data-lite] .interior-media .desk-click::before {
+  position: static;
+  flex: 1;
+  height: 1px;
+  content: '';
+  order: 1;
+  background: linear-gradient(90deg, #fff0cc45, #ffdf9fc9);
+  box-shadow: 0 1px 2px #25130044;
+}
+[data-lite] .interior-media .desk-click::after {
+  order: 2;
+  content: '';
+  width: 7px;
+  height: 7px;
+  background: #ffebba;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 4px #ffe4a542,
+    0 0 12px 2px #ffa334a8,
+    0 0 3px #351c09;
+}
+[data-lite] .desk-label {
+  display: block;
+  padding: 6px 15px;
+  color: #fff4da;
+  background: #141719bc;
+  border: 1px solid #f6d5a361;
+  border-radius: 24px;
+  font: 500 14px/1.4 var(--serif);
+  letter-spacing: 0.12em;
+  text-indent: 0.12em;
+  transition: transform 0.18s ease-out;
+}
+[data-lite] .desk-label:lang(en) {
+  font: 400 12px/1.5 var(--sans);
+  letter-spacing: 0.04em;
+}
+[data-lite] .desk-object:is(:active, :focus-visible) .desk-label {
+  transform: scale(0.95);
+  border-color: #ffdc96;
+}
+
+/* Keep the navigation stationary as the camera moves into the selected object. */
+:root:is([data-crossing='door'], [data-crossing='leave']) header {
+  view-transition-name: compact-header;
+}
+:root[data-crossing]::view-transition {
+  pointer-events: none;
+}
+:root[data-crossing]::view-transition-group(root) {
+  z-index: 0;
+}
+:root[data-crossing]::view-transition-group(compact-header) {
+  z-index: 2;
+}
+:root[data-crossing='desk']::view-transition-group(introduction),
+:root[data-crossing='desk']::view-transition-group(invitation) {
+  z-index: 1;
+}
+:root[data-crossing]::view-transition-old(root),
+:root[data-crossing]::view-transition-new(root) {
+  position: absolute;
+  mix-blend-mode: normal;
+  animation-duration: 300ms;
+  animation-fill-mode: both;
+}
+:root[data-crossing]::view-transition-old(root) {
+  z-index: 1;
+  animation-name: step-forward;
+  animation-timing-function: ease-in-out;
+  transform-origin: var(--approach, 50% 50%);
+}
+:root[data-crossing]::view-transition-new(root) {
+  /* WebKit otherwise composites the zooming old scene above the new one. */
+  z-index: 2;
+  transform: translate3d(0, 0, 0);
+  animation-name: enter-room;
+  animation-timing-function: cubic-bezier(0.23, 0.67, 0.28, 1);
+}
+:root[data-crossing='approach']::view-transition-old(root),
+:root[data-crossing='approach']::view-transition-new(root) {
+  animation-duration: 400ms;
+}
+:root[data-crossing='approach']::view-transition-old(root) {
+  animation-name: object-zoom;
+}
+:root[data-crossing='approach']::view-transition-new(root) {
+  animation-name: arrive-inside;
+}
+:root[data-crossing='back']::view-transition-new(root) {
+  animation-name: step-back;
+}
+/* Leave the lettering outside the zoom. Fade it away before the biography
+   begins to appear, so two pages of text never sit on top of each other. */
+:root[data-crossing='door'] .intro {
+  view-transition-name: introduction;
+}
+:root[data-crossing='door'] .door-caption {
+  view-transition-name: invitation;
+}
+/* Keep incoming content in the live root. WebKit can otherwise place a
+   named layer outside the viewport after a scroll position change. */
+:root[data-crossing='desk']::view-transition-old(compact-header) {
+  animation: leave-header 0.38s ease both;
+}
+:root[data-crossing='desk'] .cabin-interior {
+  animation: desk-focus 0.55s ease-out both;
+}
+:root[data-crossing='desk']::view-transition-old(introduction),
+:root[data-crossing='desk']::view-transition-old(invitation) {
+  animation: leave-lake 0.15s ease-in both;
+}
+:root[data-crossing='desk'] .about-glass {
+  animation: settle-in 0.32s 0.23s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+:root[data-crossing='desk']::view-transition-old(root) {
+  animation: door-zoom 0.55s cubic-bezier(0.36, 0.02, 0.57, 1) both;
+}
+:root[data-crossing='desk']::view-transition-new(root) {
+  animation: arrive-inside 0.55s ease-out both;
+}
+@keyframes leave-header {
+  0%,
+  44% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes enter-room {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes desk-focus {
+  from {
+    transform: scale(1.075);
+  }
+}
+@keyframes leave-lake {
+  to {
+    opacity: 0;
+    transform: translateY(-9px);
+  }
+}
+@keyframes step-forward {
+  to {
+    transform: scale(1.035);
+  }
+}
+@keyframes settle-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes object-zoom {
+  to {
+    transform: scale(1.18);
+  }
+}
+@keyframes door-zoom {
+  to {
+    transform: scale(1.55);
+  }
+}
+@keyframes arrive-inside {
+  0%,
+  22% {
+    opacity: 0;
+  }
+  79% {
+    opacity: 1;
+  }
+}
+@keyframes step-back {
+  from {
+    opacity: 0;
+    transform: scale(1.025);
+  }
+}
+
+@media (max-width: 900px) {
+  [data-soft-motion] header.open nav {
+    animation: unfold-menu 0.24s cubic-bezier(0.19, 0.76, 0.21, 1);
+  }
+  [data-lite] header.open nav {
+    max-height: calc(100dvh - var(--room-header));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+@keyframes unfold-menu {
+  from {
+    transform: translateY(-9px);
+    opacity: 0;
+  }
+}
+[data-soft-motion] [data-arrived] .desk-click {
+  animation: mark-desk 0.46s ease-out 0.16s backwards;
+}
+[data-soft-motion] [data-arrived] .notebook-hotspot .desk-click {
+  animation-delay: 0.24s;
+}
+@keyframes mark-desk {
+  from {
+    opacity: 0;
+    translate: -9px 0;
+  }
+}
+[data-soft-motion] .gallery-viewer[data-closing]::backdrop,
+[data-soft-motion]
+  .gallery-viewer[data-closing]
+  :is(.viewer-filmstrip, .viewer-topbar, .gallery-prev, .gallery-next) {
+  animation-duration: 0.245s;
+}
+@media (max-width: 680px) {
+  [data-lite] .exhibition {
+    --art-h: clamp(180px, 37dvh, 390px);
+  }
+  [data-lite] .film-track {
+    height: calc(var(--art-h) + 76px);
+  }
+}
+
+@media (hover: none) {
+  [data-lite] .gallery-toolbar .filter-chip[aria-selected='false']:hover {
+    color: var(--text-secondary);
+  }
+  [data-lite] .gallery-toolbar .filter-chip[aria-selected='false']:hover::after {
+    transform: scaleX(0);
+  }
+}
+@media (max-height: 640px) and (max-width: 680px) {
+  [data-lite] #gallery.wall-detail {
+    padding-top: calc(var(--room-header) + 14px);
+  }
+  [data-lite] #gallery .section-title {
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+  [data-lite] #gallery .gallery-choices {
+    margin-bottom: 6px;
+  }
+  [data-lite] .exhibition {
+    --art-h: clamp(165px, 33dvh, 212px);
+  }
+}
+@media (max-height: 500px) and (min-aspect-ratio: 7/5) and (max-width: 900px) {
+  [data-lite] .cabin-act .cabin-stage {
+    --room: clamp(210px, calc(100svh - var(--room-header) - 32px), 360px);
+  }
+  [data-lite] .cabin-stage .cabin-stage-inner {
+    padding-top: var(--room);
+  }
+}
+@media (max-width: 760px) {
+  [data-soft-motion] .study-book[data-phase='reading'] .book-volume,
+  [data-soft-motion] .study-book[data-phase='reading'] .book-edge {
+    transition-duration: 0.34s;
+  }
+  [data-soft-motion] .study-book[data-phase='closing'] .book-volume {
+    transition: transform 0.34s cubic-bezier(0.4, 0.01, 0.2, 1);
+  }
+  [data-soft-motion] .study-book[data-phase='reading'] .book-volume[data-swiping] {
+    transition: none;
+    transform: translate3d(calc(var(--offset) + var(--drag-x)), 0, 0);
+  }
+  [data-soft-motion]
+    .study-book[data-phase='reading']
+    .book-volume[data-swiping][data-right='true'] {
+    transform: translate3d(calc(var(--drag-x) - var(--offset)), 0, 0);
+  }
+}
+[data-soft-motion] .viewer-mat {
+  transition: translate 0.24s ease-out;
+}
+[data-soft-motion] .viewer-mat[data-swiping] {
+  transition: none;
+  translate: var(--drag-x) 0;
+}
+[data-soft-motion] .gallery-viewer[data-slide] .viewer-mat {
+  animation: slide-photo 0.3s cubic-bezier(0.2, 0.76, 0.25, 1);
+}
+.gallery-viewer[data-slide='prev'] {
+  --step: -15vw;
+}
+@keyframes slide-photo {
+  from {
+    transform: translateX(var(--step, 15vw));
+    opacity: 0.46;
+  }
+}
+
+/* Ordinary swiping through the page is driven entirely by the native scroll
+   position. Keep the content legible even at the very start of the reveal. */
+@supports (animation-timeline: view()) {
+  [data-soft-motion] :is(.project-card, .paper, .job, .plans-block) {
+    animation: approach-card linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 32%;
+  }
+}
+@keyframes approach-card {
+  from {
+    opacity: 0.66;
+    translate: 0 12px;
+  }
+}

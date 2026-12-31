@@ -1,4 +1,4 @@
-import { staticTour } from './tourMode'
+import { liteTour, softMotion } from './tourMode'
 
 // Match the crop and position of the print as it enters the darkroom. Animate
 // a uniform scale plus an unclipping border so portraits are never squashed.
@@ -8,7 +8,7 @@ export function viewerMotion(
   closing = false,
 ) {
   const frame = dialog.querySelector<HTMLElement>('.viewer-mat')!
-  if (!frame.animate || staticTour()) return
+  if (!frame.animate || (liteTour() && !softMotion())) return
   const { width: w, height: h, x, y } = frame.getBoundingClientRect()
   if (!w || !h) return
   const rest = {
@@ -31,6 +31,17 @@ export function viewerMotion(
       clipPath: `inset(${top}% ${left}% ${vertical - top}% ${left}%)`,
       opacity: 0,
     }
+  }
+  if (softMotion()) {
+    // Keep the photo's aspect ratio throughout and leave the crop mask off
+    // the compositor's critical path on phones.
+    const small = { transform: print.transform, opacity: 0 }
+    const full = { transform: rest.transform, opacity: 1 }
+    return frame.animate(closing ? [full, small] : [small, full], {
+      duration: closing ? 245 : 340,
+      easing: closing ? 'cubic-bezier(.4,0,.55,1)' : 'cubic-bezier(.18,.78,.22,1)',
+      fill: closing ? 'both' : 'backwards',
+    })
   }
   // Cross the last few pixels over the physical print. Its perspective
   // recedes slightly towards the far side of the wall.

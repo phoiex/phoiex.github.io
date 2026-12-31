@@ -1,9 +1,9 @@
-import { staticTour } from './tourMode'
+import { liteTour, softMotion } from './tourMode'
 
 // The front board and the reverse leaf share a hinge. Their normals are
 // opposite so that the inside paper becomes visible as the cover passes 90°.
 export function bookMotion(dialog: HTMLDialogElement, closing: boolean) {
-  if (staticTour() || !dialog.animate) return []
+  if ((liteTour() && !softMotion()) || !dialog.animate) return []
   const volume = dialog.querySelector<HTMLElement>('.book-volume')!
   const binding = dialog.querySelector<HTMLElement>('.book-binding')!
   const desk = document.querySelector('.notebook-hotspot')!.getBoundingClientRect()
@@ -11,6 +11,27 @@ export function bookMotion(dialog: HTMLDialogElement, closing: boolean) {
   const spread = volume.getBoundingClientRect()
   const dx = desk.left + desk.width / 2 - view.width / 2
   const dy = desk.top + desk.height / 2 - view.height / 2
+  if (softMotion()) {
+    // Keep the volume's page translation intact, including when closing on
+    // the right page. The lift follows the real position of the notebook.
+    const timing: KeyframeAnimationOptions = {
+      duration: closing ? 280 : 420,
+      direction: closing ? 'reverse' : 'normal',
+      easing: closing ? 'cubic-bezier(.3,.65,.35,1)' : 'cubic-bezier(.18,.78,.22,1)',
+      fill: 'both',
+    }
+    return [
+      volume.animate(
+        [
+          { translate: `${dx}px ${dy}px`, scale: '.44', opacity: 0 },
+          { opacity: 1, offset: 0.38 },
+          { translate: '0px 0px', scale: '1', opacity: 1 },
+        ],
+        timing,
+      ),
+      dialog.querySelector('.book-shroud')!.animate([{ opacity: 0 }, { opacity: 1 }], timing),
+    ]
+  }
   const small = Math.min(0.78, (2 * desk.width) / spread.width)
   const pan = spread.x + spread.width / 2 - view.width / 2
   const tracks: Animation[] = []

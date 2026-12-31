@@ -7,6 +7,7 @@ import { bookLabels } from '../data/book'
 import { viewerLabels } from '../data/gallery'
 import ResearchVisual from './ResearchVisuals'
 import { closeBook } from './cabinTour'
+import { useSwipe } from './useSwipe'
 import { bookMotion } from './bookMotion'
 import './studyBook.css'
 
@@ -24,7 +25,11 @@ export default function StudyBook({ open, lang, light, active, select }: Props) 
   const motion = useRef<Animation[]>([])
   const [ready, setReady] = useState(false)
   const [right, setRight] = useState(false)
-  const start = useRef<{ x: number; y: number } | null>(null)
+  const swipe = useSwipe(
+    (step) => setRight(step === 1),
+    (el) => (el.closest('[data-phase="reading"]') && innerWidth <= 760 ? el : null),
+    (dx) => (right === dx > 0 ? dx : dx * 0.12),
+  )
 
   function dismiss() {
     const d = dialog.current!
@@ -136,22 +141,7 @@ export default function StudyBook({ open, lang, light, active, select }: Props) 
       }}
     >
       <div className="book-shroud" aria-hidden="true" />
-      <div
-        className="book-volume"
-        data-right={right}
-        onTouchStart={(e) => {
-          const p = e.touches[0]
-          start.current = e.touches.length === 1 ? { x: p.clientX, y: p.clientY } : null
-        }}
-        onTouchEnd={(e) => {
-          if (!start.current) return
-          const p = e.changedTouches[0]
-          const dx = p.clientX - start.current.x
-          if (Math.abs(dx) > Math.max(38, Math.abs(p.clientY - start.current.y) * 1.4))
-            setRight(dx < 0)
-          start.current = null
-        }}
-      >
+      <div className="book-volume" data-right={right} {...swipe}>
         <div className="book-binding">
           <div className="book-stock left" />
           <div className="book-stock right" />

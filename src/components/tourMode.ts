@@ -15,22 +15,15 @@ export function useTourMode(light: boolean) {
   const fallback = useCallback(() => setFailed(true), [])
   useEffect(() => {
     const query = new URLSearchParams(location.search)
-    const desktop = matchMedia('(min-width: 901px) and (hover: hover) and (pointer: fine)')
+    const desktop = matchMedia('(hover: hover) and (pointer: fine)')
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-    const device = navigator as Navigator & {
-      connection?: { saveData?: boolean; effectiveType?: string }
-      deviceMemory?: number
-    }
-    const limited =
-      failed ||
-      query.get('lite') === '1' ||
-      device.connection?.saveData ||
-      ['slow-2g', '2g', '3g'].includes(device.connection?.effectiveType ?? '') ||
-      (device.deviceMemory ?? 8) <= 4 ||
-      (device.hardwareConcurrency || 8) < 4
+    // A narrow laptop window or an estimated connection speed says nothing
+    // about the GPU. Use the primary input and respect explicit preferences.
     const sync = () => {
-      const still = limited || reduced.matches || (!desktop.matches && query.get('3d') !== '1')
+      const quiet = reduced.matches || query.get('lite') === '1'
+      const still = failed || quiet || (!desktop.matches && query.get('3d') !== '1')
       document.documentElement.toggleAttribute('data-lite', still)
+      document.documentElement.toggleAttribute('data-soft-motion', still && !quiet)
       setMode(still ? 'still' : query.has('classic') ? 'classic' : '3d')
     }
     sync()
@@ -44,4 +37,5 @@ export function useTourMode(light: boolean) {
   return { mode, light, fallback }
 }
 
-export const staticTour = () => document.documentElement.hasAttribute('data-lite')
+export const liteTour = () => document.documentElement.hasAttribute('data-lite')
+export const softMotion = () => document.documentElement.hasAttribute('data-soft-motion')
